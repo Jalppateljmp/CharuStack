@@ -1,0 +1,103 @@
+/* =====================================================================
+   CharuStack Embedded Tool Bar Overrides (OOP Module)
+   Only active when loaded inside CharuStack (html.cs-embedded).
+   Zero impact on standalone subjects/oop/index.html or OOP content/styles.
+   ===================================================================== */
+
+html.cs-embedded .topbar {
+  background: rgba(5, 5, 7, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.cs-embedded body.is-home .topbar {
+  background: rgba(5, 5, 7, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+html.cs-embedded body.is-home.scrolled .topbar {
+  background: rgba(5, 5, 7, 0.90);
+  border-bottom-color: rgba(255, 255, 255, 0.10);
+}
+
+html.cs-embedded .topbar-inner {
+  padding: 9px 24px;
+  max-width: 1440px;
+}
+
+/* Hide redundant primary tabs & author pill inside iframe — handled by
+   CharuStack's slim top breadcrumb bar right above this toolbar. */
+html.cs-embedded .primary-nav .nav-tab,
+html.cs-embedded #topbar-author-pill,
+html.cs-embedded .mobile-nav-drawer .nav-tab {
+  display: none !important;
+}
+
+html.cs-embedded .topbar-left {
+  gap: 18px;
+}
+
+html.cs-embedded .brand {
+  gap: 8px;
+}
+
+html.cs-embedded .brand svg {
+  width: 24px;
+  height: 24px;
+}
+
+html.cs-embedded .brand-name {
+  font-size: 14px;
+}
+
+html.cs-embedded .brand-ext {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+html.cs-embedded .primary-nav {
+  gap: 4px;
+}
+
+html.cs-embedded .primary-nav .nav-link {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+
+/* Light theme support when user toggles OOP's built-in light mode */
+html.cs-embedded[data-theme="light"] .topbar {
+  background: rgba(250, 250, 250, 0.92);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+html.cs-embedded[data-theme="light"] body.is-home .topbar {
+  background: rgba(250, 250, 250, 0.72);
+}
+
+/* Give hero a tiny bit more breathing room below embedded toolbar */
+html.cs-embedded #hero {
+  padding-top: 72px;
+}
+
+/* Keep sticky sidebar and progress popover snug under the slimmed embedded toolbar */
+html.cs-embedded .popover {
+  top: 56px;
+}
+
+@media (min-width: 961px) {
+  html.cs-embedded .theory-sidebar {
+    top: 64px;
+    max-height: calc(100vh - 82px);
+  }
+}
+
+@media (max-width: 900px) {
+  html.cs-embedded .topbar-inner {
+    padding: 8px 14px;
+  }
+  html.cs-embedded .brand-ext {
+    display: none;
+  }
+}
