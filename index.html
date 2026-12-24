@@ -4,13 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="CharuStack — 2nd Semester College Study Portal (CHARUSAT · 26CE064). Built by Jalp Patel.">
-  <meta name="theme-color" content="#050507">
-  <title>CharuStack — 2nd Semester Study Portal · 26CE064</title>
+  <meta name="theme-color" content="#050507" id="meta-theme-color">
+  <title>CharuStack — Study Portal · 26CE064</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("charustack_theme_v1");
+        document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050507' stroke='%2326262E' stroke-width='1.5'/%3E%3Cpath d='M8 12l8-4 8 4-8 4-8-4z' stroke='%23C8FF00' stroke-width='2' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M8 16.5l8 4 8-4' stroke='%23F4F4F6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M8 21l8 4 8-4' stroke='%239A9AA6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/portal.css">
+  <link rel="stylesheet" href="styles/others.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -28,7 +39,6 @@
         </span>
         <span class="brand-text">
           <span class="brand-name">CharuStack</span>
-          <span class="brand-tag">SEM // 02</span>
         </span>
       </a>
 
@@ -41,6 +51,10 @@
 
       <div class="topbar-right">
         <span class="roll-pill" title="Student ID">26CE064</span>
+        <button type="button" class="theme-toggle-btn" id="portal-theme-toggle" aria-label="Switch to light theme" title="Toggle Dark / Light theme">
+          <svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="ic-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button type="button" class="switcher-btn" id="open-switcher-btn" aria-label="Quick subject switcher (Ctrl+K)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"/>
@@ -79,6 +93,10 @@
 
       <div class="topbar-right">
         <span class="roll-pill roll-pill-compact">26CE064</span>
+        <button type="button" class="theme-toggle-btn theme-toggle-compact" id="oop-theme-toggle" aria-label="Switch to light theme" title="Toggle Dark / Light theme">
+          <svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button type="button" class="switcher-btn switcher-btn-compact" id="oop-open-switcher-btn" aria-label="Switch subject">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
@@ -97,6 +115,7 @@
   <main id="main-content" class="main-shell" tabindex="-1">
     <section id="view-portal" class="view-section" aria-live="polite"></section>
     <section id="view-coming-soon" class="view-section" hidden></section>
+    <section id="view-others" class="view-section" hidden></section>
     <section id="view-oop" class="oop-shell" aria-label="Object Oriented Programming Study Hub" hidden>
       <iframe
         id="oop-frame"
@@ -113,9 +132,12 @@
       <div class="footer-left">
         <span class="footer-brand">CharuStack</span>
         <span class="footer-dot" aria-hidden="true"></span>
-        <span>2nd Semester Study Portal</span>
+        <span id="footer-portal-label">Study Portal</span>
         <span class="footer-dot" aria-hidden="true"></span>
         <span class="mono">26CE064</span>
+      </div>
+      <div class="footer-center">
+        For any issues or bugs contact <a class="footer-email" href="mailto:ragnoblade07@gmail.com">ragnoblade07@gmail.com</a>
       </div>
       <div class="footer-right">
         Built by <strong class="footer-author">Jalp Patel</strong>
@@ -150,6 +172,13 @@
   </div>
 
   <script src="data/subjects.js"></script>
+  <script src="data/wtf-html.js"></script>
+  <script src="data/wtf-css.js"></script>
+  <script src="data/wtf-js.js"></script>
+  <script src="data/cpf-data.js"></script>
+  <script src="js/highlighter.js"></script>
+  <script src="js/wtf-css-view.js"></script>
+  <script src="js/others.js"></script>
   <script src="js/portal.js"></script>
 </body>
 </html>

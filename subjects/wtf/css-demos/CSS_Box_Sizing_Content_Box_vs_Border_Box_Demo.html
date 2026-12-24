@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Box Sizing Interactive Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#1f2937}
+header{background:#243b72;color:#fff;padding:28px 20px;text-align:center}
+header h1{margin:0 0 8px;font-size:32px} header p{margin:0;color:#dfe7ff}
+.container{width:min(1400px,96%);margin:24px auto 50px}
+.definition,.panel,.example-card,.controls,.important{background:#fff;border:1px solid #dbe2ee;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.definition{border-left:5px solid #3157d5;padding:18px;margin-bottom:22px}.definition h2{margin-top:0}
+.code-output-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;margin-bottom:24px}.panel{overflow:hidden}.panel-title{padding:11px 14px;font-weight:bold;background:#eef2f8;border-bottom:1px solid #dbe2ee}
+pre{margin:0;padding:16px;min-height:275px;overflow:auto;background:#172033;color:#f5f7ff;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.55;white-space:pre-wrap}.output{padding:16px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px;margin-bottom:22px}.control-box label{display:block;font-weight:bold;margin-bottom:8px}.control-box input{width:100%}.value{color:#3157d5}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px}.example-card{padding:18px}.example-card h2{margin-top:0}
+.stage{min-height:200px;background:#f8fafc;border:2px dashed #bac4d3;border-radius:10px;padding:22px;overflow:auto}
+.content-box-demo,.border-box-demo{width:180px;padding:20px;border:8px solid #3157d5;background:#dbeafe;transition:all .2s ease}.content-box-demo{box-sizing:content-box}.border-box-demo{box-sizing:border-box}
+.content-area{min-height:70px;background:#fff;border:2px dashed #0f9d78;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold}
+.stats{margin-top:14px;background:#f8fafc;padding:12px;border-radius:8px;line-height:1.8}.formula{margin-top:12px;background:#eef4ff;padding:12px;border-left:4px solid #3157d5;border-radius:6px;font-family:Consolas,monospace}
+.important{margin-top:24px;background:#fff8df;border-left:5px solid #e5a100;padding:16px}table{width:100%;border-collapse:collapse;margin-top:18px;background:#fff}th,td{border:1px solid #dbe2ee;padding:10px;text-align:left}th{background:#eef2f8}code{font-family:Consolas,monospace;background:#eef2f8;padding:2px 5px;border-radius:4px}
+@media(max-width:950px){.code-output-grid,.comparison{grid-template-columns:1fr}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>CSS box-sizing: content-box vs border-box</h1>
+<p>HTML Code + CSS Code + Live Output + Width Calculation</p>
+</header>
+<div class="container">
+<section class="definition">
+<h2>What is box-sizing?</h2>
+<p><strong>box-sizing</strong> determines how CSS calculates the final width and height of an element.</p>
+<ul>
+<li><strong>content-box</strong> — the declared width applies only to the content area. Padding and border are added outside the width.</li>
+<li><strong>border-box</strong> — the declared width includes content, padding, and border.</li>
+</ul>
+</section>
+
+<section class="code-output-grid">
+<div class="panel"><div class="panel-title">HTML Code</div><pre>&lt;div class="content-box"&gt;
+    Content Box
+&lt;/div&gt;
+
+&lt;div class="border-box"&gt;
+    Border Box
+&lt;/div&gt;</pre></div>
+<div class="panel"><div class="panel-title">CSS Code</div><pre id="cssCode"></pre></div>
+<div class="panel"><div class="panel-title">Webpage Output</div><div class="output">
+<p><strong>Current width:</strong> <span id="outputWidth">180px</span></p>
+<p><strong>Current padding:</strong> <span id="outputPadding">20px</span></p>
+<p><strong>Current border:</strong> <span id="outputBorder">8px</span></p>
+<p>Move the sliders below. Both boxes use identical values, but the final width is calculated differently.</p>
+</div></div>
+</section>
+
+<section class="controls">
+<div class="control-box"><label>Width: <span class="value" id="widthValue">180px</span></label><input type="range" id="widthRange" min="120" max="350" value="180"></div>
+<div class="control-box"><label>Padding: <span class="value" id="paddingValue">20px</span></label><input type="range" id="paddingRange" min="0" max="60" value="20"></div>
+<div class="control-box"><label>Border: <span class="value" id="borderValue">8px</span></label><input type="range" id="borderRange" min="0" max="25" value="8"></div>
+</section>
+
+<section class="comparison">
+<article class="example-card">
+<h2>1. content-box</h2>
+<p>In <code>content-box</code>, the CSS <code>width</code> controls only the content area.</p>
+<div class="stage"><div class="content-box-demo" id="contentBox"><div class="content-area">CONTENT</div></div></div>
+<div class="stats">Declared width: <strong id="contentDeclared">180px</strong><br>Content width: <strong id="contentContentWidth">180px</strong><br>Final outer width: <strong id="contentOuter">236px</strong></div>
+<div class="formula" id="contentFormula"></div>
+</article>
+
+<article class="example-card">
+<h2>2. border-box</h2>
+<p>In <code>border-box</code>, the CSS <code>width</code> represents the total width of the visible box.</p>
+<div class="stage"><div class="border-box-demo" id="borderBox"><div class="content-area">CONTENT</div></div></div>
+<div class="stats">Declared width: <strong id="borderDeclared">180px</strong><br>Available content width: <strong id="borderContentWidth">124px</strong><br>Final outer width: <strong id="borderOuter">180px</strong></div>
+<div class="formula" id="borderFormula"></div>
+</article>
+</section>
+
+<section class="important">
+<h2>Main Difference</h2>
+<table>
+<thead><tr><th>Property</th><th>content-box</th><th>border-box</th></tr></thead>
+<tbody>
+<tr><td>Declared width</td><td>Content only</td><td>Complete box</td></tr>
+<tr><td>Padding</td><td>Added outside width</td><td>Included inside width</td></tr>
+<tr><td>Border</td><td>Added outside width</td><td>Included inside width</td></tr>
+<tr><td>Final size</td><td>Usually larger than declared width</td><td>Equal to declared width</td></tr>
+</tbody>
+</table>
+<h3>Common CSS Practice</h3>
+<pre style="min-height:auto;">*{
+    box-sizing: border-box;
+}</pre>
+<p>This is commonly used because width calculations are easier and elements are less likely to unexpectedly overflow their containers.</p>
+</section>
+</div>
+
+<script>
+const widthRange=document.getElementById('widthRange');
+const paddingRange=document.getElementById('paddingRange');
+const borderRange=document.getElementById('borderRange');
+const contentBox=document.getElementById('contentBox');
+const borderBox=document.getElementById('borderBox');
+
+function updateDemo(){
+ const width=Number(widthRange.value), padding=Number(paddingRange.value), border=Number(borderRange.value);
+ document.getElementById('widthValue').textContent=width+'px';
+ document.getElementById('paddingValue').textContent=padding+'px';
+ document.getElementById('borderValue').textContent=border+'px';
+ document.getElementById('outputWidth').textContent=width+'px';
+ document.getElementById('outputPadding').textContent=padding+'px';
+ document.getElementById('outputBorder').textContent=border+'px';
+ [contentBox,borderBox].forEach(box=>{box.style.width=width+'px';box.style.padding=padding+'px';box.style.borderWidth=border+'px';});
+ const contentOuterWidth=width+(padding*2)+(border*2);
+ const borderContentWidth=Math.max(0,width-(padding*2)-(border*2));
+ document.getElementById('contentDeclared').textContent=width+'px';
+ document.getElementById('contentContentWidth').textContent=width+'px';
+ document.getElementById('contentOuter').textContent=contentOuterWidth+'px';
+ document.getElementById('contentFormula').innerHTML=`<strong>Total width calculation</strong><br>${width} + (${padding} × 2) + (${border} × 2) = <strong>${contentOuterWidth}px</strong>`;
+ document.getElementById('borderDeclared').textContent=width+'px';
+ document.getElementById('borderContentWidth').textContent=borderContentWidth+'px';
+ document.getElementById('borderOuter').textContent=width+'px';
+ document.getElementById('borderFormula').innerHTML=`<strong>Content width calculation</strong><br>${width} - (${padding} × 2) - (${border} × 2) = <strong>${borderContentWidth}px</strong>`;
+ document.getElementById('cssCode').textContent=`.content-box,\n.border-box{\n    width: ${width}px;\n    padding: ${padding}px;\n    border: ${border}px solid #3157d5;\n}\n\n.content-box{\n    box-sizing: content-box;\n}\n\n.border-box{\n    box-sizing: border-box;\n}`;
+}
+[widthRange,paddingRange,borderRange].forEach(el=>el.addEventListener('input',updateDemo));
+updateDemo();
+</script>
+</body>
+</html>

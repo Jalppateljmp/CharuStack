@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Complete Interactive Demo</title>
+<style>
+  :root{
+    --bg:#f7f8fc;
+    --surface:#ffffff;
+    --surface-2:#f1f4f9;
+    --text:#1f2937;
+    --muted:#667085;
+    --border:#d9e0ea;
+    --accent:#3157d5;
+    --accent-2:#0f9d78;
+    --html:#fff4e6;
+    --css:#eef4ff;
+    --out:#effcf6;
+    --code:#172033;
+    --shadow:0 8px 24px rgba(25,42,70,.08);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.6;
+  }
+
+  header{
+    background:linear-gradient(135deg,#13234a,#3157d5);
+    color:#fff;
+    padding:44px 24px 38px;
+  }
+  header .wrap{max-width:1500px;margin:auto}
+  h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.1;margin:0 0 12px}
+  header p{max-width:1000px;margin:0;color:#e4eaff;font-size:1.05rem}
+  .legend{
+    max-width:1500px;
+    margin:18px auto 0;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .legend span{
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:.84rem;
+    border:1px solid rgba(255,255,255,.3);
+  }
+
+  nav{
+    position:sticky;
+    top:0;
+    z-index:500;
+    background:rgba(255,255,255,.95);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  nav .nav-inner{
+    max-width:1500px;
+    margin:auto;
+    padding:10px 18px;
+    display:flex;
+    gap:8px;
+  }
+  nav a{
+    color:#344054;
+    text-decoration:none;
+    font-size:.86rem;
+    padding:7px 10px;
+    border-radius:8px;
+    border:1px solid transparent;
+  }
+  nav a:hover{
+    color:var(--accent);
+    background:#eef3ff;
+    border-color:#dce5ff;
+  }
+
+  main{
+    max-width:1500px;
+    margin:0 auto;
+    padding:26px 18px 70px;
+  }
+
+  .intro-card,.section-card,.lab{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .intro-card{padding:24px;margin-bottom:22px}
+  .intro-card h2{margin:0 0 8px}
+  .definition{
+    border-left:5px solid var(--accent);
+    background:#f4f7ff;
+    padding:14px 16px;
+    border-radius:8px;
+    margin:14px 0;
+  }
+
+  .section-card{
+    margin:22px 0;
+    overflow:hidden;
+    scroll-margin-top:68px;
+  }
+  .section-head{
+    padding:20px 22px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-head h2{margin:0;font-size:1.45rem}
+  .section-head p{margin:7px 0 0;color:var(--muted)}
+  .key{
+    margin-top:10px;
+    display:inline-block;
+    background:#f1f4ff;
+    color:#2649b8;
+    padding:5px 9px;
+    border-radius:7px;
+    font-size:.84rem;
+    font-weight:700;
+  }
+
+  .triple{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.1fr;
+    gap:0;
+  }
+  .pane{
+    min-width:0;
+    padding:16px;
+    border-right:1px solid var(--border);
+  }
+  .pane:last-child{border-right:0}
+  .pane.html-pane{background:var(--html)}
+  .pane.css-pane{background:var(--css)}
+  .pane.output-pane{background:var(--out)}
+  .pane-title{
+    font-size:.76rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-weight:800;
+    margin-bottom:9px;
+  }
+  .html-pane .pane-title{color:#9a4d00}
+  .css-pane .pane-title{color:#284ebd}
+  .output-pane .pane-title{color:#13765c}
+  pre{
+    margin:0;
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-family:Consolas,Monaco,"Courier New",monospace;
+    font-size:.86rem;
+    line-height:1.55;
+    background:var(--code);
+    color:#f4f7ff;
+    padding:14px;
+    border-radius:10px;
+    overflow:auto;
+    min-height:100%;
+  }
+  code{font-family:Consolas,Monaco,"Courier New",monospace}
+  .notes{
+    padding:14px 22px 18px;
+    border-top:1px solid var(--border);
+    background:#fcfcfd;
+    color:#475467;
+  }
+  .notes strong{color:#1d2939}
+
+  .live-lab{
+    margin:22px 0;
+    scroll-margin-top:68px;
+  }
+  .lab-title{
+    padding:20px 22px 12px;
+  }
+  .lab-title h2{margin:0}
+  .lab-title p{margin:6px 0 0;color:var(--muted)}
+  .lab-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.1fr;
+  }
+  .lab-col{padding:14px;border-top:1px solid var(--border);border-right:1px solid var(--border)}
+  .lab-col:last-child{border-right:0}
+  .lab-col:nth-child(1){background:var(--html)}
+  .lab-col:nth-child(2){background:var(--css)}
+  .lab-col:nth-child(3){background:var(--out)}
+  textarea{
+    width:100%;
+    min-height:300px;
+    resize:vertical;
+    border:1px solid #9aa7bb;
+    border-radius:10px;
+    padding:13px;
+    font:14px/1.55 Consolas,monospace;
+    background:#111827;
+    color:#f9fafb;
+    outline:none;
+  }
+  textarea:focus{box-shadow:0 0 0 3px rgba(49,87,213,.18)}
+  iframe{
+    width:100%;
+    min-height:300px;
+    background:white;
+    border:1px solid #9aa7bb;
+    border-radius:10px;
+  }
+
+  .demo-stage{
+    background:#fff;
+    min-height:130px;
+    border:1px dashed #b7c2d3;
+    border-radius:10px;
+    padding:16px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* Demo-specific styles */
+  .syntax-title{color:#3157d5;text-align:center;font-size:30px;margin:5px}
+  .syntax-text{color:#667085;font-size:18px}
+
+  .apply-inline{color:#d92d20;font-weight:700}
+  .apply-internal{color:#3157d5;font-weight:700}
+  .apply-external{color:#0f9d78;font-weight:700}
+
+  .cascade-box p{color:#667085}
+  .cascade-box .highlight{color:#3157d5}
+  .cascade-box #winner{color:#c11574}
+  .cascade-box .inherit-parent{color:#0f766e;font-weight:700}
+  .cascade-box .inherit-parent span{font-weight:400}
+
+  .sel-basic p{color:#3157d5}
+  .sel-basic .green{color:#0f9d78}
+  .sel-basic #unique{color:#c11574;font-weight:800}
+
+  .selector-box article p{color:#3157d5}
+  .selector-box article > p{font-weight:800}
+  .selector-box h4 + p{text-decoration:underline}
+  .selector-box h4 ~ .sibling{color:#c2410c}
+  .selector-box input[type="text"]{border:2px solid #3157d5;padding:6px}
+
+  .pseudo-card{
+    padding:14px;
+    border:2px solid #3157d5;
+    border-radius:10px;
+    transition:.25s;
+    cursor:default;
+  }
+  .pseudo-card:hover{
+    background:#3157d5;
+    color:white;
+    transform:translateY(-3px);
+  }
+  .pseudo-list li:first-child{font-weight:800}
+  .pseudo-list li:nth-child(2){color:#c11574}
+  .pseudo-text::first-letter{font-size:32px;color:#3157d5;font-weight:800}
+  .pseudo-label::before{content:"★ ";color:#f59e0b}
+  .pseudo-label::after{content:" ✓";color:#0f9d78}
+
+  .color-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .color-chip{height:70px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;text-align:center;font-size:.8rem}
+  .c1{background:red}.c2{background:rgb(49,87,213)}.c3{background:#0f9d78}.c4{background:hsl(325,72%,42%)}
+
+  .bg-demo{
+    min-height:150px;
+    border-radius:10px;
+    padding:18px;
+    color:white;
+    background:
+      linear-gradient(rgba(19,35,74,.78),rgba(49,87,213,.66)),
+      radial-gradient(circle at top right,#69e0c1,transparent 45%);
+    display:flex;
+    align-items:end;
+    font-weight:800;
+  }
+
+  .type-demo .headline{
+    font-family:Georgia,serif;
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    color:#3157d5;
+  }
+  .type-demo .body-copy{
+    line-height:1.9;
+    text-align:justify;
+    color:#475467;
+  }
+  .type-demo .decorated{text-decoration:underline wavy #c11574;text-underline-offset:4px}
+
+  .border-demo{
+    padding:18px;
+    border:4px dashed #3157d5;
+    border-radius:18px;
+    box-shadow:0 8px 18px rgba(49,87,213,.18);
+  }
+
+  .box-wrap{background:#fde68a;padding:18px;border:2px dashed #d97706}
+  .box-margin{background:#fee2e2;padding:18px}
+  .box-border{border:7px solid #3157d5;background:#dbeafe;padding:0}
+  .box-padding{padding:22px;background:#ccfbf1}
+  .box-content{background:white;padding:8px;text-align:center;font-weight:800}
+
+  .sizing-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .content-box,.border-box{
+    width:180px;padding:20px;border:8px solid #3157d5;background:#eef4ff;
+  }
+  .content-box{box-sizing:content-box}
+  .border-box{box-sizing:border-box}
+
+  .wh-demo .fixed{width:220px;height:70px;background:#dbeafe;padding:10px}
+  .wh-demo .max{width:100%;max-width:330px;min-height:70px;background:#ccfbf1;padding:10px;margin-top:8px}
+
+  .display-demo span{background:#fde68a;padding:7px}
+  .display-demo .block{display:block;margin:6px 0;background:#dbeafe}
+  .display-demo .inline-block{display:inline-block;width:130px;height:50px;background:#ccfbf1}
+  .display-demo .hidden-visibility{visibility:hidden}
+  .display-demo .hidden-display{display:none}
+
+  .overflow-demo{
+    height:115px;
+    overflow:auto;
+    border:2px solid #3157d5;
+    padding:10px;
+  }
+
+  .pos-stage{height:250px;position:relative;background:#f7f9fc;overflow:auto}
+  .pos-rel{position:relative;left:16px;top:8px;background:#dbeafe;padding:8px}
+  .pos-abs{position:absolute;right:12px;top:75px;background:#fee2e2;padding:8px}
+  .pos-sticky{position:sticky;top:0;background:#3157d5;color:white;padding:8px;z-index:3}
+  .pos-fixed-sim{position:absolute;right:10px;bottom:10px;background:#0f9d78;color:white;padding:8px;border-radius:8px}
+
+  .stack-stage{height:160px;position:relative}
+  .stack{position:absolute;width:120px;height:90px;border-radius:10px;padding:10px;color:white;font-weight:800}
+  .z1{left:20px;top:25px;background:#3157d5;z-index:1}
+  .z2{left:75px;top:45px;background:#c11574;z-index:2}
+  .z3{left:130px;top:65px;background:#0f9d78;z-index:3}
+
+  .float-demo img{
+    width:90px;height:90px;float:left;margin:0 12px 8px 0;border-radius:10px;
+    background:linear-gradient(135deg,#3157d5,#0f9d78);
+  }
+  .float-demo::after{content:"";display:block;clear:both}
+
+  .flex-demo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .flex-item{flex:1 1 90px;background:#dbeafe;border:1px solid #9bb7ff;padding:18px 8px;text-align:center;border-radius:8px;font-weight:800}
+
+  .grid-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid-item{background:#ccfbf1;border:1px solid #72d9c0;padding:18px 8px;text-align:center;border-radius:8px;font-weight:800}
+  .grid-item.wide{grid-column:span 2}
+
+  .unit-row{display:grid;gap:8px}
+  .u-px{width:180px;background:#fee2e2;padding:7px}
+  .u-percent{width:70%;background:#dbeafe;padding:7px}
+  .u-rem{font-size:1.3rem;background:#ccfbf1;padding:7px}
+  .u-vw{font-size:min(4vw,22px);background:#fef3c7;padding:7px}
+
+  .var-demo{
+    --local:#7c3aed;
+    --space:14px;
+    color:var(--local);
+    padding:var(--space);
+    border:2px solid var(--local);
+    width:calc(100% - 20px);
+    font-size:clamp(16px,2vw,24px);
+  }
+
+  .transform-card{
+    width:145px;
+    padding:18px;
+    background:#3157d5;
+    color:#fff;
+    text-align:center;
+    border-radius:10px;
+    transition:transform .35s,box-shadow .35s;
+  }
+  .transform-card:hover{
+    transform:translateX(20px) rotate(3deg) scale(1.06);
+    box-shadow:0 10px 20px rgba(49,87,213,.25);
+  }
+
+  @keyframes pulseMove{
+    0%{transform:translateX(0);background:#3157d5}
+    50%{transform:translateX(120px);background:#c11574}
+    100%{transform:translateX(0);background:#0f9d78}
+  }
+  .anim-box{
+    width:80px;height:80px;border-radius:16px;
+    animation:pulseMove 3s ease-in-out infinite;
+  }
+
+  .responsive-demo{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .responsive-demo div{background:#dbeafe;padding:16px;border-radius:8px;text-align:center}
+  @media(max-width:800px){
+    .triple,.lab-grid{grid-template-columns:1fr}
+    .pane,.lab-col{border-right:0;border-bottom:1px solid var(--border)}
+    .pane:last-child,.lab-col:last-child{border-bottom:0}
+    .color-row{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:520px){
+    .responsive-demo{grid-template-columns:1fr}
+  }
+
+  .final-card-demo{
+    min-height:260px;
+    display:grid;
+    place-items:center;
+    background:#eef4ff;
+  }
+  .profile-card{
+    width:min(100%,320px);
+    background:white;
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 12px 30px rgba(16,24,40,.12);
+    text-align:center;
+    transition:.3s;
+  }
+  .profile-card:hover{transform:translateY(-5px)}
+  .avatar{
+    width:72px;height:72px;border-radius:50%;margin:auto;
+    background:linear-gradient(135deg,#3157d5,#0f9d78);
+  }
+  .profile-card h3{margin:12px 0 4px}
+  .profile-card p{margin:0;color:#667085}
+  .profile-link{
+    display:inline-block;margin-top:14px;padding:9px 14px;border-radius:8px;
+    text-decoration:none;background:#3157d5;color:white;
+  }
+  .profile-link:hover{background:#223f9e}
+
+  .best-list{
+    columns:2;
+    gap:30px;
+    margin:0;
+    padding-left:20px;
+  }
+  .best-list li{margin:7px 0;break-inside:avoid}
+  .roadmap{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  .roadmap div{
+    background:#eef4ff;
+    border:1px solid #cfdcff;
+    padding:12px;
+    border-radius:9px;
+    font-size:.88rem;
+    font-weight:700;
+  }
+  footer{
+    text-align:center;
+    padding:24px;
+    color:#667085;
+    border-top:1px solid var(--border);
+    background:white;
+  }
+  @media(max-width:900px){
+    .best-list{columns:1}
+    .roadmap{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>CSS — Complete Interactive Demo</h1>
+    <p>CSS controls the visual presentation of HTML: color, typography, spacing, sizing, layout, positioning, responsiveness, transforms, transitions, and animation. Each concept below displays the HTML, the CSS, and the resulting webpage output together.</p>
+  </div>
+  <div class="legend">
+    <span>HTML = Structure</span>
+    <span>CSS = Presentation</span>
+    <span>Browser = Rendered Output</span>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#lab">Live Lab</a>
+    <a href="#syntax">Syntax</a>
+    <a href="#apply">3 CSS Types</a>
+    <a href="#cascade">Cascade</a>
+    <a href="#selectors">Selectors</a>
+    <a href="#combinators">Combinators</a>
+    <a href="#pseudo">Pseudo</a>
+    <a href="#colors">Colors</a>
+    <a href="#box">Box Model</a>
+    <a href="#display">Display</a>
+    <a href="#position">Position</a>
+    <a href="#flex">Flexbox</a>
+    <a href="#grid">Grid</a>
+    <a href="#responsive">Responsive</a>
+  </div>
+</nav>
+
+<main>
+  <section class="intro-card">
+    <h2>What is CSS?</h2>
+    <div class="definition"><strong>CSS (Cascading Style Sheets)</strong> is a stylesheet language that describes how HTML elements should look and how they should be arranged on a webpage.</div>
+    <p><strong>HTML answers:</strong> What is on the page? &nbsp; <strong>CSS answers:</strong> How should it look and where should it appear?</p>
+    <p>The word <strong>Cascading</strong> means that several style rules may apply to the same element. The browser resolves those competing rules using factors such as origin, importance, selector specificity, and source order.</p>
+  </section>
+
+  <section class="lab live-lab" id="lab">
+    <div class="lab-title">
+      <h2>Live CSS Lab — edit code and see the output immediately</h2>
+      <p>Change any HTML or CSS value. The preview updates automatically while typing; no run control is required.</p>
+    </div>
+    <div class="lab-grid">
+      <div class="lab-col">
+        <div class="pane-title">Editable HTML</div>
+        <textarea id="liveHtml" spellcheck="false"><div class="demo-card">
+  <h2>Welcome to CSS</h2>
+  <p>HTML gives structure. CSS controls appearance.</p>
+  <a href="#">Explore CSS</a>
+</div></textarea>
+      </div>
+      <div class="lab-col">
+        <div class="pane-title">Editable CSS</div>
+        <textarea id="liveCss" spellcheck="false">body{
+  font-family: Arial, sans-serif;
+  background: #eef4ff;
+  padding: 30px;
+}
+
+.demo-card{
+  max-width: 320px;
+  margin: auto;
+  padding: 22px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  text-align: center;
+}
+
+.demo-card h2{
+  color: #3157d5;
+}
+
+.demo-card a{
+  display: inline-block;
+  margin-top: 8px;
+  color: white;
+  background: #3157d5;
+  padding: 8px 12px;
+  border-radius: 7px;
+  text-decoration: none;
+}</textarea>
+      </div>
+      <div class="lab-col">
+        <div class="pane-title">Live Webpage Output</div>
+        <iframe id="livePreview" title="Live CSS Preview"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-card" id="syntax">
+    <div class="section-head">
+      <h2>1. CSS Syntax</h2>
+      <p>A CSS rule consists of a <strong>selector</strong> and one or more <strong>declarations</strong>. Each declaration contains a property and a value.</p>
+      <span class="key">selector { property: value; }</span>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;h1&gt;Welcome&lt;/h1&gt;
+&lt;p&gt;CSS changes presentation.&lt;/p&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>h1{
+  color:#3157d5;
+  text-align:center;
+  font-size:30px;
+}
+
+p{
+  color:#667085;
+  font-size:18px;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><h1 class="syntax-title">Welcome</h1><p class="syntax-text">CSS changes presentation.</p></div></div>
+    </div>
+    <div class="notes"><strong>Important:</strong> A property-value pair is called a declaration. Multiple declarations inside the same rule are normally separated by semicolons.</div>
+  </section>
+
+  <section class="section-card" id="apply">
+    <div class="section-head">
+      <h2>2. Inline, Internal, and External CSS</h2>
+      <p>CSS can be attached directly to an element, placed inside a page, or stored in a separate stylesheet.</p>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;!-- Inline --&gt;
+&lt;p style="color:#d92d20;"&gt;Inline CSS&lt;/p&gt;
+
+&lt;!-- Internal --&gt;
+&lt;style&gt;
+  .inside{ color:#3157d5; }
+&lt;/style&gt;
+&lt;p class="inside"&gt;Internal CSS&lt;/p&gt;
+
+&lt;!-- External --&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;p class="outside"&gt;External CSS&lt;/p&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">style.css</div><pre>.outside{
+  color:#0f9d78;
+  font-weight:bold;
+}
+
+/* External CSS is reusable
+   across multiple pages. */</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage">
+        <p class="apply-inline">Inline CSS</p>
+        <p class="apply-internal">Internal CSS</p>
+        <p class="apply-external">External CSS</p>
+      </div></div>
+    </div>
+    <div class="notes"><strong>Inline:</strong> useful for isolated overrides. <strong>Internal:</strong> useful for page-specific styles. <strong>External:</strong> preferred for reusable, maintainable multi-page projects.</div>
+  </section>
+
+  <section class="section-card" id="cascade">
+    <div class="section-head">
+      <h2>3. Cascade, Specificity, and Inheritance</h2>
+      <p>These three ideas explain why a particular CSS value finally appears in the browser.</p>
+      <span class="key">More specific selectors usually override less specific selectors.</span>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="cascade-box"&gt;
+  &lt;p&gt;Element selector&lt;/p&gt;
+  &lt;p class="highlight"&gt;Class selector&lt;/p&gt;
+  &lt;p class="highlight" id="winner"&gt;ID selector&lt;/p&gt;
+
+  &lt;div class="inherit-parent"&gt;
+    Parent text
+    &lt;span&gt; → child inherits color&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>p{ color:#667085; }
+
+.highlight{ color:#3157d5; }
+
+#winner{ color:#c11574; }
+
+.inherit-parent{
+  color:#0f766e;
+  font-weight:bold;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage cascade-box">
+        <p>Element selector</p><p class="highlight">Class selector</p><p class="highlight" id="winner">ID selector</p>
+        <div class="inherit-parent">Parent text <span>→ child inherits color</span></div>
+      </div></div>
+    </div>
+    <div class="notes"><strong>Specificity:</strong> ID selectors are generally stronger than class selectors, which are stronger than element selectors. <strong>Inheritance:</strong> properties such as <code>color</code> and <code>font-family</code> often pass from parent to child; properties such as <code>margin</code> generally do not.</div>
+  </section>
+
+  <section class="section-card" id="selectors">
+    <div class="section-head">
+      <h2>4. Basic Selectors</h2>
+      <p>Selectors identify which HTML elements a CSS rule should affect.</p>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;p&gt;Element selector&lt;/p&gt;
+&lt;p class="green"&gt;Class selector&lt;/p&gt;
+&lt;p id="unique"&gt;ID selector&lt;/p&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>/* Element */
+p{ color:#3157d5; }
+
+/* Class */
+.green{ color:#0f9d78; }
+
+/* ID */
+#unique{
+  color:#c11574;
+  font-weight:bold;
+}
+
+/* Universal */
+*{ box-sizing:border-box; }
+
+/* Grouping */
+h1,h2,p{ font-family:Arial; }</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage sel-basic">
+        <p>Element selector</p><p class="green">Class selector</p><p id="unique">ID selector</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="combinators">
+    <div class="section-head">
+      <h2>5. Combinators and Attribute Selectors</h2>
+      <p>Combinators describe relationships between elements. Attribute selectors target elements using attributes or attribute values.</p>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;article&gt;
+  &lt;p&gt;Direct child paragraph&lt;/p&gt;
+  &lt;div&gt;&lt;p&gt;Nested paragraph&lt;/p&gt;&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;h4&gt;Heading&lt;/h4&gt;
+&lt;p&gt;Adjacent paragraph&lt;/p&gt;
+&lt;p class="sibling"&gt;General sibling&lt;/p&gt;
+
+&lt;input type="text" value="Attribute selector"&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>article p{
+  color:#3157d5;      /* descendant */
+}
+
+article &gt; p{
+  font-weight:bold;   /* direct child */
+}
+
+h4 + p{
+  text-decoration:underline;
+}
+
+h4 ~ .sibling{
+  color:#c2410c;
+}
+
+input[type="text"]{
+  border:2px solid #3157d5;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage selector-box">
+        <article><p>Direct child paragraph</p><div><p>Nested paragraph</p></div></article>
+        <h4>Heading</h4><p>Adjacent paragraph</p><p class="sibling">General sibling</p>
+        <input type="text" value="Attribute selector">
+      </div></div>
+    </div>
+    <div class="notes"><strong>Space</strong> = descendant, <strong>&gt;</strong> = direct child, <strong>+</strong> = immediately following sibling, <strong>~</strong> = later siblings.</div>
+  </section>
+
+  <section class="section-card" id="pseudo">
+    <div class="section-head">
+      <h2>6. Pseudo-classes and Pseudo-elements</h2>
+      <p>A pseudo-class styles an element in a particular state or structural position. A pseudo-element styles a specific part of an element or generates decorative content.</p>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="pseudo-card"&gt;Hover over this card&lt;/div&gt;
+
+&lt;ul class="pseudo-list"&gt;
+  &lt;li&gt;First child&lt;/li&gt;
+  &lt;li&gt;Second child&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p class="pseudo-text"&gt;Pseudo-element example.&lt;/p&gt;
+&lt;p class="pseudo-label"&gt;Generated content&lt;/p&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.pseudo-card:hover{
+  background:#3157d5;
+  color:white;
+}
+
+li:first-child{ font-weight:bold; }
+li:nth-child(2){ color:#c11574; }
+
+.pseudo-text::first-letter{
+  font-size:32px;
+  color:#3157d5;
+}
+
+.pseudo-label::before{ content:"★ "; }
+.pseudo-label::after{ content:" ✓"; }</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage">
+        <div class="pseudo-card">Hover over this card</div>
+        <ul class="pseudo-list"><li>First child</li><li>Second child</li></ul>
+        <p class="pseudo-text">Pseudo-element example.</p><p class="pseudo-label">Generated content</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="colors">
+    <div class="section-head"><h2>7. CSS Colors</h2><p>Common formats include named colors, RGB, HEX, and HSL. Alpha values can be added for transparency.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="name"&gt;Name&lt;/div&gt;
+&lt;div class="rgb"&gt;RGB&lt;/div&gt;
+&lt;div class="hex"&gt;HEX&lt;/div&gt;
+&lt;div class="hsl"&gt;HSL&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.name{ background:red; }
+.rgb{ background:rgb(49,87,213); }
+.hex{ background:#0f9d78; }
+.hsl{ background:hsl(325,72%,42%); }
+
+/* with alpha */
+.example{
+  background:rgba(49,87,213,.4);
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="color-row">
+        <div class="color-chip c1">red</div><div class="color-chip c2">rgb()</div><div class="color-chip c3">#HEX</div><div class="color-chip c4">hsl()</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="background">
+    <div class="section-head"><h2>8. Backgrounds</h2><p>Background properties can apply colors, images, gradients, repeat behavior, positions, and sizing.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="hero"&gt;
+  CSS Background
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.hero{
+  background:
+    linear-gradient(
+      rgba(19,35,74,.78),
+      rgba(49,87,213,.66)
+    ),
+    radial-gradient(
+      circle at top right,
+      #69e0c1,
+      transparent 45%
+    );
+
+  background-size:cover;
+  background-position:center;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="bg-demo">CSS Background</div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="text">
+    <div class="section-head"><h2>9. Text and Font Properties</h2><p>Typography controls readability, hierarchy, emphasis, alignment, spacing, and decoration.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;h3 class="headline"&gt;Typography&lt;/h3&gt;
+&lt;p class="body-copy"&gt;
+  Readable text needs sensible font size,
+  line height and spacing.
+&lt;/p&gt;
+&lt;p class="decorated"&gt;Decorated text&lt;/p&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.headline{
+  font-family:Georgia,serif;
+  font-size:30px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  text-align:center;
+}
+
+.body-copy{
+  line-height:1.9;
+  text-align:justify;
+}
+
+.decorated{
+  text-decoration:underline wavy;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage type-demo">
+        <div class="headline">Typography</div>
+        <p class="body-copy">Readable text needs sensible font size, line height and spacing.</p>
+        <p class="decorated">Decorated text</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="border">
+    <div class="section-head"><h2>10. Border, Border Radius, and Shadow</h2><p>Borders define the visible edge of a box. Radius rounds corners. Box shadow adds depth around the element.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="panel"&gt;
+  Styled panel
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.panel{
+  padding:18px;
+  border:4px dashed #3157d5;
+  border-radius:18px;
+
+  box-shadow:
+    0 8px 18px
+    rgba(49,87,213,.18);
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="border-demo">Styled panel</div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="box">
+    <div class="section-head">
+      <h2>11. CSS Box Model</h2>
+      <p>Every rendered element is a rectangle composed of content, padding, border, and margin.</p>
+      <span class="key">Outside → Margin → Border → Padding → Content</span>
+    </div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="box"&gt;
+  Content
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.box{
+  width:200px;        /* content width */
+  padding:20px;       /* inside spacing */
+  border:5px solid;   /* edge */
+  margin:30px;        /* outside spacing */
+}
+
+/* Total width with content-box:
+200 + 40 padding + 10 border = 250px
+Margin occupies additional outside space. */</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Visual Box Model</div><div class="demo-stage">
+        <div class="box-wrap">Margin area
+          <div class="box-margin">
+            <div class="box-border">
+              <div class="box-padding">
+                <div class="box-content">Content</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="sizing">
+    <div class="section-head"><h2>12. box-sizing: content-box vs border-box</h2><p><code>border-box</code> makes declared width include the content, padding, and border, which usually makes layout calculations easier.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="content-box"&gt;content-box&lt;/div&gt;
+&lt;div class="border-box"&gt;border-box&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.content-box,
+.border-box{
+  width:180px;
+  padding:20px;
+  border:8px solid #3157d5;
+}
+
+.content-box{
+  box-sizing:content-box;
+}
+
+.border-box{
+  box-sizing:border-box;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="sizing-row">
+        <div class="content-box">content-box<br>actual outer width is larger</div>
+        <div class="border-box">border-box<br>outer width stays 180px</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="widthheight">
+    <div class="section-head"><h2>13. Width, Height, min/max Constraints</h2><p>Fixed dimensions set exact sizes, while min/max constraints allow elements to adapt without becoming too small or too large.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="fixed"&gt;Fixed size&lt;/div&gt;
+&lt;div class="max"&gt;Responsive with max-width&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.fixed{
+  width:220px;
+  height:70px;
+}
+
+.max{
+  width:100%;
+  max-width:330px;
+  min-height:70px;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage wh-demo"><div class="fixed">Fixed 220 × 70</div><div class="max">Width can shrink, but does not exceed 330px.</div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="display">
+    <div class="section-head"><h2>14. display and visibility</h2><p><code>display</code> controls how an element participates in layout. <code>visibility:hidden</code> hides an element but preserves its space; <code>display:none</code> removes it from layout.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;span&gt;Inline A&lt;/span&gt;
+&lt;span&gt;Inline B&lt;/span&gt;
+
+&lt;span class="block"&gt;Block&lt;/span&gt;
+&lt;span class="inline-block"&gt;Inline-block&lt;/span&gt;
+
+&lt;span class="hidden"&gt;Hidden&lt;/span&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>span{ display:inline; }
+
+.block{ display:block; }
+
+.inline-block{
+  display:inline-block;
+  width:130px;
+  height:50px;
+}
+
+.hidden-by-visibility{
+  visibility:hidden;
+}
+
+.hidden-by-display{
+  display:none;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage display-demo">
+        <span>Inline A</span> <span>Inline B</span>
+        <span class="block">Block</span>
+        <span class="inline-block">Inline-block</span>
+        <div>Before <span class="hidden-visibility">invisible but space remains</span> After</div>
+        <div>Before <span class="hidden-display">removed</span> After</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="overflow">
+    <div class="section-head"><h2>15. Overflow</h2><p>Overflow controls what happens when content is larger than the element's box.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="scroll-box"&gt;
+  Long content...
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.scroll-box{
+  height:115px;
+  overflow:auto;
+}
+
+/* Other values:
+   visible | hidden | scroll | clip */</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="overflow-demo">
+        This box has more content than its fixed height. With <strong>overflow:auto</strong>, scrollbars appear only when required.<br><br>
+        Extra line 1<br>Extra line 2<br>Extra line 3<br>Extra line 4<br>Extra line 5
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="position">
+    <div class="section-head"><h2>16. Positioning: static, relative, absolute, fixed, sticky</h2><p>Positioning changes how elements are placed relative to normal document flow, containing blocks, or the viewport.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="stage"&gt;
+  &lt;div class="sticky"&gt;Sticky&lt;/div&gt;
+  &lt;div class="relative"&gt;Relative&lt;/div&gt;
+  &lt;div class="absolute"&gt;Absolute&lt;/div&gt;
+  &lt;div class="fixed"&gt;Fixed concept&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.stage{ position:relative; }
+
+.relative{
+  position:relative;
+  left:16px;
+}
+
+.absolute{
+  position:absolute;
+  right:12px;
+  top:75px;
+}
+
+.sticky{
+  position:sticky;
+  top:0;
+}
+
+.fixed{
+  position:fixed;
+  right:10px;
+  bottom:10px;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage pos-stage">
+        <div class="pos-sticky">Sticky inside this scrollable output</div>
+        <p>Static content follows normal flow.</p>
+        <div class="pos-rel">Relative: shifted from its normal position.</div>
+        <div class="pos-abs">Absolute: positioned relative to the stage.</div>
+        <p style="margin-top:80px">Scroll this output area to see the sticky label remain at its top edge.</p>
+        <p>More content<br>More content<br>More content<br>More content</p>
+        <div class="pos-fixed-sim">Fixed concept</div>
+      </div></div>
+    </div>
+    <div class="notes"><strong>Absolute positioning:</strong> searches for the nearest ancestor whose <code>position</code> is not <code>static</code>. <strong>Fixed:</strong> is normally anchored to the viewport. The fixed example is visually contained here to avoid covering the page.</div>
+  </section>
+
+  <section class="section-card" id="zindex">
+    <div class="section-head"><h2>17. z-index and Stacking</h2><p><code>z-index</code> influences which positioned element appears in front when elements overlap. It operates within stacking contexts.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="box z1"&gt;z-index:1&lt;/div&gt;
+&lt;div class="box z2"&gt;z-index:2&lt;/div&gt;
+&lt;div class="box z3"&gt;z-index:3&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.box{ position:absolute; }
+
+.z1{ z-index:1; }
+.z2{ z-index:2; }
+.z3{ z-index:3; }</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage stack-stage">
+        <div class="stack z1">z-index 1</div><div class="stack z2">z-index 2</div><div class="stack z3">z-index 3</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="float">
+    <div class="section-head"><h2>18. Float and Clear</h2><p>Float was historically used for layouts, but its strongest modern use is allowing text to wrap around media. Flexbox and Grid are preferred for page layout.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="article"&gt;
+  &lt;img alt=""&gt;
+  &lt;p&gt;Text wraps beside the floated image...&lt;/p&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>img{
+  float:left;
+  margin:0 12px 8px 0;
+}
+
+.article::after{
+  content:"";
+  display:block;
+  clear:both;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage float-demo">
+        <img alt="">
+        <p>Text wraps around the floated visual. Once enough text has passed the image height, normal line width resumes. The clearfix technique prevents a container-collapse problem caused by floats.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="flex">
+    <div class="section-head"><h2>19. Flexbox</h2><p>Flexbox is a one-dimensional layout system designed to arrange items primarily along a row or a column.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="container"&gt;
+  &lt;div&gt;1&lt;/div&gt;
+  &lt;div&gt;2&lt;/div&gt;
+  &lt;div&gt;3&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.container{
+  display:flex;
+  flex-direction:row;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.container div{
+  flex:1 1 90px;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="flex-demo">
+        <div class="flex-item">1</div><div class="flex-item">2</div><div class="flex-item">3</div>
+      </div></div></div>
+    </div>
+    <div class="notes"><strong>Main axis:</strong> controlled mainly by <code>justify-content</code>. <strong>Cross axis:</strong> controlled mainly by <code>align-items</code>. The direction changes when <code>flex-direction</code> changes.</div>
+  </section>
+
+  <section class="section-card" id="grid">
+    <div class="section-head"><h2>20. CSS Grid</h2><p>Grid is a two-dimensional layout system designed to control rows and columns together.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="grid"&gt;
+  &lt;div&gt;1&lt;/div&gt;
+  &lt;div&gt;2&lt;/div&gt;
+  &lt;div&gt;3&lt;/div&gt;
+  &lt;div class="wide"&gt;4 spans two columns&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.grid{
+  display:grid;
+  grid-template-columns:
+    repeat(3,1fr);
+  gap:10px;
+}
+
+.wide{
+  grid-column:span 2;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="grid-demo">
+        <div class="grid-item">1</div><div class="grid-item">2</div><div class="grid-item">3</div><div class="grid-item wide">4 spans two columns</div><div class="grid-item">5</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="units">
+    <div class="section-head"><h2>21. CSS Units</h2><p>Absolute units have fixed physical/reference sizes; relative units depend on another measurement such as a parent, root font size, or viewport.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="px"&gt;180px width&lt;/div&gt;
+&lt;div class="percent"&gt;70% width&lt;/div&gt;
+&lt;div class="rem"&gt;1.3rem font&lt;/div&gt;
+&lt;div class="vw"&gt;Viewport-related font&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.px{ width:180px; }
+
+.percent{ width:70%; }
+
+.rem{ font-size:1.3rem; }
+
+/* em → current/parent font context
+   rem → root font-size
+   vh → viewport height
+   vw → viewport width */</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="unit-row">
+        <div class="u-px">180px width</div><div class="u-percent">70% width</div><div class="u-rem">1.3rem font size</div><div class="u-vw">Viewport-related font</div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="variables">
+    <div class="section-head"><h2>22. CSS Custom Properties and Functions</h2><p>Custom properties store reusable values. Functions calculate or transform values at runtime.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="component"&gt;
+  Reusable design values
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>:root{
+  --main-color:#3157d5;
+  --space:14px;
+}
+
+.component{
+  color:var(--main-color);
+  padding:var(--space);
+
+  width:calc(100% - 20px);
+
+  font-size:
+    clamp(16px,2vw,24px);
+}
+
+/* Other useful functions:
+   min(), max(), rgb(), url() */</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="var-demo">Reusable design values with <code>var()</code>, <code>calc()</code> and <code>clamp()</code>.</div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="transform">
+    <div class="section-head"><h2>23. Transform and Transition</h2><p><code>transform</code> changes visual geometry without normal document reflow. <code>transition</code> animates a property change smoothly between two states.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="card"&gt;
+  Hover me
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.card{
+  transition:
+    transform .35s,
+    box-shadow .35s;
+}
+
+.card:hover{
+  transform:
+    translateX(20px)
+    rotate(3deg)
+    scale(1.06);
+
+  box-shadow:0 10px 20px
+    rgba(49,87,213,.25);
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="transform-card">Hover me</div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="animation">
+    <div class="section-head"><h2>24. CSS Animation and @keyframes</h2><p>Animations define multiple visual states over time. <code>@keyframes</code> describes those states; the <code>animation</code> property applies them.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="box"&gt;&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>@keyframes pulseMove{
+  0%{
+    transform:translateX(0);
+  }
+
+  50%{
+    transform:translateX(120px);
+  }
+
+  100%{
+    transform:translateX(0);
+  }
+}
+
+.box{
+  animation:
+    pulseMove 3s
+    ease-in-out infinite;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage"><div class="anim-box"></div></div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="responsive">
+    <div class="section-head"><h2>25. Media Queries and Responsive Design</h2><p>Media queries apply CSS conditionally. They are commonly used to adapt layouts to different viewport widths.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="cards"&gt;
+  &lt;div&gt;A&lt;/div&gt;
+  &lt;div&gt;B&lt;/div&gt;
+  &lt;div&gt;C&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.cards{
+  display:grid;
+  grid-template-columns:
+    repeat(3,1fr);
+}
+
+@media(max-width:520px){
+  .cards{
+    grid-template-columns:1fr;
+  }
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage">
+        <p style="margin-top:0;color:#667085">Resize the browser window. Below 520px this layout becomes one column.</p>
+        <div class="responsive-demo"><div>A</div><div>B</div><div>C</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="final">
+    <div class="section-head"><h2>26. Complete Example — Card Component</h2><p>This combines typography, spacing, color, background, border radius, shadow, transition, transform, display, and responsive sizing.</p></div>
+    <div class="triple">
+      <div class="pane html-pane"><div class="pane-title">HTML Code</div><pre>&lt;div class="profile-card"&gt;
+  &lt;div class="avatar"&gt;&lt;/div&gt;
+  &lt;h3&gt;John Doe&lt;/h3&gt;
+  &lt;p&gt;Web Developer&lt;/p&gt;
+  &lt;a href="#"&gt;Contact&lt;/a&gt;
+&lt;/div&gt;</pre></div>
+      <div class="pane css-pane"><div class="pane-title">CSS Code</div><pre>.profile-card{
+  width:min(100%,320px);
+  background:white;
+  border-radius:18px;
+  padding:24px;
+  box-shadow:
+    0 12px 30px rgba(0,0,0,.12);
+  text-align:center;
+  transition:.3s;
+}
+
+.profile-card:hover{
+  transform:translateY(-5px);
+}
+
+.profile-card a{
+  display:inline-block;
+  background:#3157d5;
+  color:white;
+  padding:9px 14px;
+  border-radius:8px;
+  text-decoration:none;
+}</pre></div>
+      <div class="pane output-pane"><div class="pane-title">Webpage Output</div><div class="demo-stage final-card-demo"><div class="profile-card">
+        <div class="avatar"></div><h3>John Doe</h3><p>Web Developer</p><a class="profile-link" href="#">Contact</a>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="intro-card">
+    <h2>Common CSS Properties — quick reference</h2>
+    <div style="overflow:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:760px">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:10px;border-bottom:2px solid #d9e0ea">Category</th>
+            <th style="text-align:left;padding:10px;border-bottom:2px solid #d9e0ea">Properties</th>
+            <th style="text-align:left;padding:10px;border-bottom:2px solid #d9e0ea">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Color</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>color, background, opacity</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Foreground, background, transparency</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Typography</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>font-size, font-family, font-weight, line-height</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Text appearance and readability</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Spacing</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>margin, padding, gap</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Space outside, inside, and between elements</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Sizing</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>width, height, min-*, max-*, box-sizing</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Element dimensions and constraints</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Layout</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>display, flex, grid, float</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Placement and layout systems</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Position</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>position, top, right, bottom, left, z-index</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Precise placement and stacking</td></tr>
+          <tr><td style="padding:9px;border-bottom:1px solid #e5e7eb">Effects</td><td style="padding:9px;border-bottom:1px solid #e5e7eb"><code>box-shadow, transform, transition, animation</code></td><td style="padding:9px;border-bottom:1px solid #e5e7eb">Visual depth and motion</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="intro-card">
+    <h2>Best Practices</h2>
+    <ul class="best-list">
+      <li>Use external stylesheets for reusable project-wide styling.</li>
+      <li>Prefer reusable classes over styling everything with IDs.</li>
+      <li>Use semantic HTML first; use CSS for presentation.</li>
+      <li>Apply <code>box-sizing:border-box</code> globally in most layouts.</li>
+      <li>Keep selectors reasonably simple and avoid unnecessary nesting.</li>
+      <li>Avoid excessive <code>!important</code>; understand specificity instead.</li>
+      <li>Use Flexbox for primarily one-dimensional layout problems.</li>
+      <li>Use Grid when rows and columns must be controlled together.</li>
+      <li>Use relative and flexible units where responsive behavior is required.</li>
+      <li>Test hover, focus, overflow, and different viewport sizes.</li>
+      <li>Use CSS custom properties for repeated design values.</li>
+      <li>Prefer transitions and transforms that do not trigger heavy layout recalculation.</li>
+    </ul>
+  </section>
+
+  <section class="intro-card">
+    <h2>CSS Learning Sequence</h2>
+    <div class="roadmap">
+      <div>1. Syntax</div>
+      <div>2. CSS Types</div>
+      <div>3. Cascade & Specificity</div>
+      <div>4. Selectors</div>
+      <div>5. Colors & Typography</div>
+      <div>6. Box Model</div>
+      <div>7. Display & Position</div>
+      <div>8. Flexbox</div>
+      <div>9. Grid</div>
+      <div>10. Responsive Design</div>
+      <div>11. Pseudo Selectors</div>
+      <div>12. Variables & Functions</div>
+      <div>13. Transform & Transition</div>
+      <div>14. Animation</div>
+      <div>15. Component Styling</div>
+    </div>
+  </section>
+</main>
+
+<footer>CSS Complete Interactive Demo</footer>
+
+<script>
+  const htmlEditor = document.getElementById('liveHtml');
+  const cssEditor = document.getElementById('liveCss');
+  const preview = document.getElementById('livePreview');
+
+  function updatePreview(){
+    const source = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>${cssEditor.value}</style>
+      </head>
+      <body>
+        ${htmlEditor.value}
+      </body>
+      </html>`;
+    preview.srcdoc = source;
+  }
+
+  htmlEditor.addEventListener('input', updatePreview);
+  cssEditor.addEventListener('input', updatePreview);
+  updatePreview();
+</script>
+</body>
+</html>

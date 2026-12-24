@@ -83,17 +83,44 @@
     }, 30);
   }
 
+  function reportTheme() {
+    postToPortal({
+      type: "theme",
+      theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"
+    });
+  }
+
+  function applyPortalTheme(targetTheme) {
+    var mode = targetTheme === "light" ? "light" : "dark";
+    var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    if (cur !== mode) {
+      var btn = document.getElementById("theme-toggle");
+      if (btn) btn.click();
+      else document.documentElement.setAttribute("data-theme", mode);
+    }
+  }
+
   window.addEventListener("message", function (event) {
     var data = event && event.data;
     if (!data || data.source !== "charustack-portal") return;
     if (data.type === "navigate") {
       navigateToHash(data.hash || "#home");
+    } else if (data.type === "theme") {
+      applyPortalTheme(data.theme);
     } else if (data.type === "ping") {
       reportRoute();
       reportProgress();
+      reportTheme();
     } else if (data.type === "open-search") {
       var btn = document.getElementById("open-search-btn");
       if (btn) btn.click();
+    }
+  });
+
+  // Sync OOP internal theme toggle clicks back to CharuStack
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#theme-toggle")) {
+      setTimeout(reportTheme, 40);
     }
   });
 

@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Display Property — Interactive Demo</title>
+
+<style>
+:root{
+  --bg:#f6f8fc;
+  --surface:#ffffff;
+  --border:#d9e1ec;
+  --text:#1f2937;
+  --muted:#667085;
+  --accent:#3157d5;
+  --accent2:#0f9d78;
+  --warn:#b45309;
+  --danger:#c11574;
+  --code:#172033;
+  --htmlbg:#fff5e8;
+  --cssbg:#eef4ff;
+  --outbg:#effcf6;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.6;
+}
+
+header{
+  background:linear-gradient(135deg,#142550,#3157d5);
+  color:white;
+  padding:36px 20px;
+}
+
+header .wrap{
+  max-width:1450px;
+  margin:auto;
+}
+
+h1{
+  margin:0 0 8px;
+  font-size:clamp(30px,4vw,46px);
+}
+
+header p{
+  margin:0;
+  color:#e5ebff;
+  max-width:980px;
+}
+
+nav{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  overflow:auto;
+  white-space:nowrap;
+}
+
+nav .inner{
+  max-width:1450px;
+  margin:auto;
+  display:flex;
+  gap:8px;
+  padding:9px 14px;
+}
+
+nav a{
+  text-decoration:none;
+  color:#344054;
+  padding:6px 9px;
+  border-radius:7px;
+  font-size:14px;
+}
+
+nav a:hover{
+  background:#eef3ff;
+  color:var(--accent);
+}
+
+main{
+  max-width:1450px;
+  margin:auto;
+  padding:22px 15px 60px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  margin:20px 0;
+  overflow:hidden;
+  box-shadow:0 6px 18px rgba(20,35,60,.05);
+  scroll-margin-top:70px;
+}
+
+.head{
+  padding:18px 20px;
+  border-bottom:1px solid var(--border);
+}
+
+.head h2{
+  margin:0 0 5px;
+  font-size:24px;
+}
+
+.head p{
+  margin:0;
+  color:var(--muted);
+}
+
+.definition{
+  margin:18px;
+  padding:16px 18px;
+  background:#f2f6ff;
+  border-left:5px solid var(--accent);
+  border-radius:9px;
+}
+
+.triple{
+  display:grid;
+  grid-template-columns:1fr 1fr 1.15fr;
+}
+
+.pane{
+  min-width:0;
+  padding:15px;
+  border-right:1px solid var(--border);
+}
+
+.pane:last-child{
+  border-right:0;
+}
+
+.html-pane{background:var(--htmlbg)}
+.css-pane{background:var(--cssbg)}
+.output-pane{background:var(--outbg)}
+
+.pane-title{
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+pre{
+  margin:0;
+  padding:14px;
+  background:var(--code);
+  color:#f6f8ff;
+  border-radius:9px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow:auto;
+  font:14px/1.55 Consolas,"Courier New",monospace;
+  min-height:100%;
+}
+
+code{
+  font-family:Consolas,"Courier New",monospace;
+  background:#eef2f6;
+  padding:2px 5px;
+  border-radius:4px;
+}
+
+.output-stage{
+  background:white;
+  border:1px dashed #b9c5d6;
+  border-radius:10px;
+  min-height:150px;
+  padding:16px;
+}
+
+.tag{
+  background:#dbeafe;
+  border:2px solid #7fa2f8;
+  padding:8px;
+  margin:4px;
+  color:#163c9e;
+}
+
+.inline-demo .tag{
+  display:inline;
+}
+
+.block-demo .tag{
+  display:block;
+}
+
+.inline-block-demo .tag{
+  display:inline-block;
+  width:130px;
+  height:60px;
+  vertical-align:top;
+}
+
+.dimension-demo span{
+  display:inline;
+  width:180px;
+  height:70px;
+  padding:10px;
+  background:#fde68a;
+  border:2px solid #d97706;
+}
+
+.dimension-demo .ib{
+  display:inline-block;
+  width:180px;
+  height:70px;
+  padding:10px;
+  background:#ccfbf1;
+  border:2px solid #0f9d78;
+  vertical-align:top;
+}
+
+.hide-row{
+  margin:12px 0;
+  padding:12px;
+  background:#f8fafc;
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+
+.hide-box{
+  display:inline-block;
+  padding:8px 12px;
+  background:#dbeafe;
+  border:2px solid #3157d5;
+  border-radius:6px;
+  margin:0 6px;
+}
+
+.visibility-hidden{
+  visibility:hidden;
+}
+
+.display-none{
+  display:none;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  padding:16px;
+  border-top:1px solid var(--border);
+  background:#fafbfc;
+}
+
+.control{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  background:white;
+}
+
+.control h3{
+  margin:0 0 8px;
+  font-size:15px;
+}
+
+.radio-row{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+.radio-row label{
+  border:1px solid #bac5d6;
+  padding:6px 9px;
+  border-radius:7px;
+  background:white;
+  cursor:pointer;
+}
+
+.radio-row input{
+  margin-right:4px;
+}
+
+.live-stage{
+  min-height:210px;
+  padding:16px;
+  border:2px dashed #bac5d6;
+  background:white;
+  border-radius:10px;
+}
+
+.live-item{
+  background:#dbeafe;
+  border:2px solid #3157d5;
+  padding:12px;
+  margin:5px;
+  width:130px;
+  height:60px;
+}
+
+.measure{
+  margin-top:12px;
+  padding:10px;
+  border-radius:8px;
+  background:#f8fafc;
+  border:1px solid var(--border);
+  font-family:Consolas,monospace;
+}
+
+.flex-output{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.grid-output{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.layout-item{
+  padding:16px 8px;
+  text-align:center;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+.flex-output .layout-item{
+  background:#dbeafe;
+  border:1px solid #9ab6ff;
+  flex:1 1 90px;
+}
+
+.grid-output .layout-item{
+  background:#ccfbf1;
+  border:1px solid #78d9c1;
+}
+
+.comparison{
+  overflow:auto;
+  padding:18px;
+}
+
+table{
+  width:100%;
+  min-width:760px;
+  border-collapse:collapse;
+}
+
+th,td{
+  border:1px solid var(--border);
+  padding:10px;
+  text-align:left;
+}
+
+th{
+  background:#eef2f8;
+}
+
+.good-note{
+  margin:18px;
+  padding:15px;
+  border-left:5px solid var(--accent2);
+  background:#eefcf6;
+  border-radius:9px;
+}
+
+.warn-note{
+  margin:18px;
+  padding:15px;
+  border-left:5px solid #e5a100;
+  background:#fff8df;
+  border-radius:9px;
+}
+
+.mental{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+  padding:18px;
+}
+
+.mental div{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  background:#fafbfc;
+}
+
+.mental strong{
+  color:var(--accent);
+}
+
+@media(max-width:1000px){
+  .triple{
+    grid-template-columns:1fr;
+  }
+
+  .pane{
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+
+  .pane:last-child{
+    border-bottom:0;
+  }
+
+  .controls{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .mental{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+@media(max-width:620px){
+  .controls,.mental{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>CSS display Property — Interactive Demo</h1>
+    <p>The <strong>display</strong> property controls how an element participates in layout: whether it stays inside a line, occupies its own row, behaves like a measurable box, creates a layout container, or is removed from layout.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="inner">
+    <a href="#meaning">Meaning</a>
+    <a href="#inline">Inline</a>
+    <a href="#block">Block</a>
+    <a href="#inlineblock">Inline-block</a>
+    <a href="#dimensions">Width & Height</a>
+    <a href="#hide">Hide Elements</a>
+    <a href="#live">Live Playground</a>
+    <a href="#flexgrid">Flex & Grid</a>
+    <a href="#cheat">Cheat Sheet</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="card" id="meaning">
+  <div class="head">
+    <h2>1. What does display mean?</h2>
+    <p>The property tells the browser how the element should generate and participate in layout boxes.</p>
+  </div>
+
+  <div class="definition">
+    <strong>Definition:</strong> <code>display</code> controls the layout behavior of an element. It affects whether the element stays in the current line, starts a new line, accepts box dimensions, becomes a Flexbox/Grid container, or produces no layout box at all.
+  </div>
+
+  <div class="mental">
+    <div><strong>inline</strong><br>Stay in the line.</div>
+    <div><strong>block</strong><br>Take a row.</div>
+    <div><strong>inline-block</strong><br>Stay in the line, but behave like a box.</div>
+    <div><strong>none</strong><br>Do not participate in layout.</div>
+    <div><strong>flex / grid</strong><br>Create a layout container.</div>
+  </div>
+</section>
+
+<section class="card" id="inline">
+  <div class="head">
+    <h2>2. display: inline</h2>
+    <p>Inline elements behave like words inside a sentence.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;span&gt;Inline A&lt;/span&gt;
+&lt;span&gt;Inline B&lt;/span&gt;
+&lt;span&gt;Inline C&lt;/span&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>span{
+  display:inline;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+      <div class="output-stage inline-demo">
+        <span class="tag">Inline A</span>
+        <span class="tag">Inline B</span>
+        <span class="tag">Inline C</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="good-note">
+    <strong>Main behavior:</strong> no forced new line, width is mainly content-driven, and explicit <code>width</code>/<code>height</code> do not behave like they do on normal block boxes.
+  </div>
+</section>
+
+<section class="card" id="block">
+  <div class="head">
+    <h2>3. display: block</h2>
+    <p>A block element normally starts on a new line and occupies the available inline width.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;span class="block"&gt;Block A&lt;/span&gt;
+&lt;span class="block"&gt;Block B&lt;/span&gt;
+&lt;span class="block"&gt;Block C&lt;/span&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>.block{
+  display:block;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+      <div class="output-stage block-demo">
+        <span class="tag">Block A</span>
+        <span class="tag">Block B</span>
+        <span class="tag">Block C</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="good-note">
+    A <code>&lt;span&gt;</code> is inline by default, but CSS can make it behave like a block. HTML semantics and CSS layout behavior are separate concepts.
+  </div>
+</section>
+
+<section class="card" id="inlineblock">
+  <div class="head">
+    <h2>4. display: inline-block</h2>
+    <p>Inline-block combines inline placement with box-like sizing behavior.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;span class="box"&gt;Box 1&lt;/span&gt;
+&lt;span class="box"&gt;Box 2&lt;/span&gt;
+&lt;span class="box"&gt;Box 3&lt;/span&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>.box{
+  display:inline-block;
+  width:130px;
+  height:60px;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+      <div class="output-stage inline-block-demo">
+        <span class="tag">Box 1</span>
+        <span class="tag">Box 2</span>
+        <span class="tag">Box 3</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="good-note">
+    <strong>Useful mental model:</strong> inline on the outside, block-like box on the inside. The boxes can sit side-by-side and still accept explicit width and height.
+  </div>
+</section>
+
+<section class="card" id="dimensions">
+  <div class="head">
+    <h2>5. Why width and height matter</h2>
+    <p>This comparison shows one of the most important differences between <code>inline</code> and <code>inline-block</code>.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;span class="normal"&gt;inline&lt;/span&gt;
+
+&lt;span class="ib"&gt;
+  inline-block
+&lt;/span&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>.normal{
+  display:inline;
+  width:180px;
+  height:70px;
+}
+
+.ib{
+  display:inline-block;
+  width:180px;
+  height:70px;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+      <div class="output-stage dimension-demo">
+        <p><span>inline — width/height do not create a normal 180 × 70 box</span></p>
+        <p><span class="ib">inline-block — explicit box dimensions apply</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="hide">
+  <div class="head">
+    <h2>6. display:none vs visibility:hidden</h2>
+    <p>Both can hide an element visually, but they behave differently in layout.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">Corrected HTML Code</div>
+      <pre>&lt;div&gt;
+  Before
+  &lt;span class="hidden-by-visibility"&gt;
+    Hidden
+  &lt;/span&gt;
+  After
+&lt;/div&gt;
+
+&lt;div&gt;
+  Before
+  &lt;span class="hidden-by-display"&gt;
+    Hidden
+  &lt;/span&gt;
+  After
+&lt;/div&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>.hidden-by-visibility{
+  visibility:hidden;
+}
+
+.hidden-by-display{
+  display:none;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+
+      <div class="hide-row">
+        <strong>visibility:hidden</strong><br>
+        Before
+        <span class="hide-box visibility-hidden">Hidden</span>
+        After
+        <br><small>The element is invisible, but its space remains.</small>
+      </div>
+
+      <div class="hide-row">
+        <strong>display:none</strong><br>
+        Before
+        <span class="hide-box display-none">Hidden</span>
+        After
+        <br><small>The element is removed from layout, so its space disappears.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn-note">
+    <strong>Important correction:</strong> the CSS class names must match the HTML. If the HTML only uses <code>class="hidden"</code>, rules for <code>.hidden-by-visibility</code> and <code>.hidden-by-display</code> will not apply.
+  </div>
+</section>
+
+<section class="card" id="live">
+  <div class="head">
+    <h2>7. Live display Playground</h2>
+    <p>Choose a display value. The CSS code and the output update immediately.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;div class="demo-item"&gt;Item 1&lt;/div&gt;
+&lt;div class="demo-item"&gt;Item 2&lt;/div&gt;
+&lt;div class="demo-item"&gt;Item 3&lt;/div&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code — Live</div>
+      <pre id="liveCss"></pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output — Live</div>
+      <div class="live-stage" id="liveStage">
+        <div class="live-item">Item 1</div>
+        <div class="live-item">Item 2</div>
+        <div class="live-item">Item 3</div>
+      </div>
+
+      <div class="measure" id="summary"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <h3>Choose display value</h3>
+      <div class="radio-row">
+        <label><input type="radio" name="displayMode" value="inline" checked> inline</label>
+        <label><input type="radio" name="displayMode" value="block"> block</label>
+        <label><input type="radio" name="displayMode" value="inline-block"> inline-block</label>
+        <label><input type="radio" name="displayMode" value="none"> none</label>
+      </div>
+    </div>
+
+    <div class="control">
+      <h3>Width</h3>
+      <label><strong id="widthVal">130px</strong></label>
+      <input id="widthRange" type="range" min="60" max="260" value="130" style="width:100%">
+    </div>
+
+    <div class="control">
+      <h3>Height</h3>
+      <label><strong id="heightVal">60px</strong></label>
+      <input id="heightRange" type="range" min="30" max="140" value="60" style="width:100%">
+    </div>
+
+    <div class="control">
+      <h3>Spacing</h3>
+      <label><strong id="marginVal">5px</strong></label>
+      <input id="marginRange" type="range" min="0" max="25" value="5" style="width:100%">
+    </div>
+  </div>
+</section>
+
+<section class="card" id="flexgrid">
+  <div class="head">
+    <h2>8. display:flex and display:grid</h2>
+    <p>These values do more than change an element's own box behavior: they make the element a layout container for its children.</p>
+  </div>
+
+  <div class="triple">
+    <div class="pane html-pane">
+      <div class="pane-title">HTML Code</div>
+      <pre>&lt;div class="container"&gt;
+  &lt;div&gt;1&lt;/div&gt;
+  &lt;div&gt;2&lt;/div&gt;
+  &lt;div&gt;3&lt;/div&gt;
+&lt;/div&gt;</pre>
+    </div>
+
+    <div class="pane css-pane">
+      <div class="pane-title">CSS Code</div>
+      <pre>/* Flexbox */
+.container{
+  display:flex;
+  gap:10px;
+}
+
+/* Grid */
+.container{
+  display:grid;
+  grid-template-columns:
+    repeat(3,1fr);
+  gap:10px;
+}</pre>
+    </div>
+
+    <div class="pane output-pane">
+      <div class="pane-title">Webpage Output</div>
+
+      <p><strong>display:flex</strong></p>
+      <div class="output-stage flex-output">
+        <div class="layout-item">1</div>
+        <div class="layout-item">2</div>
+        <div class="layout-item">3</div>
+      </div>
+
+      <p><strong>display:grid</strong></p>
+      <div class="output-stage grid-output">
+        <div class="layout-item">1</div>
+        <div class="layout-item">2</div>
+        <div class="layout-item">3</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="good-note">
+    <strong>Flexbox:</strong> primarily one-dimensional layout. <strong>Grid:</strong> primarily two-dimensional row-and-column layout. Both begin with the <code>display</code> property.
+  </div>
+</section>
+
+<section class="card" id="cheat">
+  <div class="head">
+    <h2>9. Display Property Cheat Sheet</h2>
+    <p>A compact comparison of the main behaviors.</p>
+  </div>
+
+  <div class="comparison">
+    <table>
+      <thead>
+        <tr>
+          <th>CSS</th>
+          <th>Starts New Line?</th>
+          <th>Shares Line?</th>
+          <th>Width / Height</th>
+          <th>Takes Layout Space?</th>
+          <th>Main Idea</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>display:inline</code></td>
+          <td>No</td>
+          <td>Yes</td>
+          <td>Limited normal box sizing</td>
+          <td>Yes</td>
+          <td>Stay in the line</td>
+        </tr>
+        <tr>
+          <td><code>display:block</code></td>
+          <td>Yes</td>
+          <td>Normally no</td>
+          <td>Works normally</td>
+          <td>Yes</td>
+          <td>Take a row</td>
+        </tr>
+        <tr>
+          <td><code>display:inline-block</code></td>
+          <td>No</td>
+          <td>Yes</td>
+          <td>Works normally</td>
+          <td>Yes</td>
+          <td>Inline placement + measurable box</td>
+        </tr>
+        <tr>
+          <td><code>display:none</code></td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>No</td>
+          <td>Generate no layout box</td>
+        </tr>
+        <tr>
+          <td><code>visibility:hidden</code></td>
+          <td>Depends on original display</td>
+          <td>Depends on original display</td>
+          <td>Still exists</td>
+          <td>Yes</td>
+          <td>Invisible, but space remains</td>
+        </tr>
+        <tr>
+          <td><code>display:flex</code></td>
+          <td>Container behaves as flex container</td>
+          <td>Controls children using Flexbox</td>
+          <td>Works normally</td>
+          <td>Yes</td>
+          <td>One-dimensional layout system</td>
+        </tr>
+        <tr>
+          <td><code>display:grid</code></td>
+          <td>Container behaves as grid container</td>
+          <td>Controls children using Grid</td>
+          <td>Works normally</td>
+          <td>Yes</td>
+          <td>Two-dimensional layout system</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="head">
+    <h2>10. Final Mental Model</h2>
+  </div>
+
+  <div class="definition">
+    <strong>inline</strong> → "Stay in the line."<br>
+    <strong>block</strong> → "Take your own row."<br>
+    <strong>inline-block</strong> → "Stay in the line, but behave like a box."<br>
+    <strong>display:none</strong> → "Do not participate in layout."<br>
+    <strong>visibility:hidden</strong> → "Stay in layout, but do not show visually."<br>
+    <strong>flex / grid</strong> → "Become a layout container for child elements."
+  </div>
+</section>
+
+</main>
+
+<script>
+const liveItems = document.querySelectorAll("#liveStage .live-item");
+const liveCss = document.getElementById("liveCss");
+const summary = document.getElementById("summary");
+
+const widthRange = document.getElementById("widthRange");
+const heightRange = document.getElementById("heightRange");
+const marginRange = document.getElementById("marginRange");
+
+function currentMode(){
+  const el = document.querySelector('input[name="displayMode"]:checked');
+  return el ? el.value : "inline";
+}
+
+function updateLiveDemo(){
+  const mode = currentMode();
+  const w = Number(widthRange.value);
+  const h = Number(heightRange.value);
+  const m = Number(marginRange.value);
+
+  document.getElementById("widthVal").textContent = w + "px";
+  document.getElementById("heightVal").textContent = h + "px";
+  document.getElementById("marginVal").textContent = m + "px";
+
+  liveItems.forEach(item=>{
+    item.style.display = mode;
+    item.style.width = w + "px";
+    item.style.height = h + "px";
+    item.style.margin = m + "px";
+  });
+
+  liveCss.textContent =
+`.demo-item{
+  display:${mode};
+  width:${w}px;
+  height:${h}px;
+  margin:${m}px;
+
+  padding:12px;
+  border:2px solid #3157d5;
+  background:#dbeafe;
+}`;
+
+  let explanation = "";
+
+  if(mode === "inline"){
+    explanation =
+      "inline → items stay in the same line when space allows. The declared width and height do not create normal fixed boxes.";
+  }
+  else if(mode === "block"){
+    explanation =
+      "block → each item starts on a new line. Width and height apply normally.";
+  }
+  else if(mode === "inline-block"){
+    explanation =
+      "inline-block → items can remain side-by-side while width and height still apply normally.";
+  }
+  else{
+    explanation =
+      "none → no layout boxes are generated, so all three items disappear and occupy no space.";
+  }
+
+  summary.textContent = explanation;
+}
+
+document.querySelectorAll('input[name="displayMode"]').forEach(el=>{
+  el.addEventListener("change",updateLiveDemo);
+});
+
+[widthRange,heightRange,marginRange].forEach(el=>{
+  el.addEventListener("input",updateLiveDemo);
+});
+
+updateLiveDemo();
+</script>
+
+</body>
+</html>

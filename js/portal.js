@@ -15,6 +15,27 @@
 
   const OOP_SUBJECT = SUBJECT_MAP["oop"];
   const OOP_STORAGE_KEY = OOP_SUBJECT?.localStorageKey || "ceue203_java_oop_hub_v1";
+  const THEME_KEY = "charustack_theme_v1";
+
+  function applyTheme(theme, syncToOop = true) {
+    const mode = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch (_) {}
+    const meta = $("#meta-theme-color");
+    if (meta) meta.setAttribute("content", mode === "light" ? "#F5F5F7" : "#050507");
+    const nextLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    $("#portal-theme-toggle")?.setAttribute("aria-label", nextLabel);
+    $("#oop-theme-toggle")?.setAttribute("aria-label", nextLabel);
+    if (syncToOop && ui.oopIframeLoaded) {
+      const iframe = $("#oop-frame");
+      try {
+        iframe?.contentWindow?.postMessage(
+          { source: "charustack-portal", type: "theme", theme: mode },
+          "*"
+        );
+      } catch (_) {}
+    }
+  }
 
   const ui = {
     route: "home",          // home | theory | practicals | subject | oop
@@ -133,6 +154,7 @@
     const head = (parts[0] || "home").toLowerCase();
     const sub = (parts[1] || "").toLowerCase();
 
+    if (head === "others") return { route: "others", othersParts: parts };
     if (head === "theory") return { route: "theory" };
     if (head === "practicals" || head === "practical") return { route: "practicals" };
     if (head === "oop") {
@@ -163,6 +185,8 @@
 
     if (parsed.route === "subject") {
       ui.activeSubjectId = parsed.subjectId;
+    } else if (parsed.route === "others") {
+      ui.othersParts = parsed.othersParts || ["others"];
     } else if (parsed.route === "oop") {
       ui.oopSection = parsed.oopSection || "home";
     }
@@ -183,18 +207,24 @@
   function syncChromeAndViews() {
     const isOop = ui.route === "oop";
     const isSoon = ui.route === "subject";
+    const isOthers = ui.route === "others";
 
     document.body.classList.toggle("mode-oop", isOop);
+    document.body.classList.toggle("in-subview", isSoon || isOthers);
     $("#portal-topbar").hidden = isOop;
     $("#subject-topbar").hidden = !isOop;
     $("#portal-footer").hidden = isOop;
 
-    $("#view-portal").hidden = isOop || isSoon;
+    const mainSegNav = $("#portal-topbar .seg-nav");
+    if (mainSegNav) mainSegNav.hidden = isSoon || isOthers;
+
+    $("#view-portal").hidden = isOop || isSoon || isOthers;
     $("#view-coming-soon").hidden = !isSoon;
+    $("#view-others").hidden = !isOthers;
     $("#view-oop").hidden = !isOop;
 
     // Highlight active primary tab
-    const activeTab = isSoon ? ui.lastListRoute : ui.route;
+    const activeTab = isSoon ? ui.lastListRoute : isOthers ? "home" : ui.route;
     $$("#portal-topbar .seg-btn").forEach((btn) => {
       const match = btn.dataset.route === activeTab;
       btn.classList.toggle("active", match);
@@ -210,16 +240,32 @@
       else btn.removeAttribute("aria-current");
     });
 
+    let othersTitle = null;
     if (isSoon) {
       renderComingSoon(ui.activeSubjectId);
+    } else if (isOthers && window.CharuStackOthers) {
+      othersTitle = window.CharuStackOthers.render($("#view-others"), ui.othersParts || ["others"]);
     } else if (!isOop) {
       renderPortalView(ui.route);
+    }
+
+    // Dynamic footer label:
+    // Home / Theory / Practicals -> "Study Portal"
+    // 2nd Sem Subject (#subject/* or #oop/*) -> "2nd Semester Study Portal"
+    // Others (#others/*) -> "1st Semester Study Portal"
+    const footerLabel = $("#footer-portal-label");
+    if (footerLabel) {
+      if (isOthers) footerLabel.textContent = "1st Semester Study Portal";
+      else if (isSoon || isOop) footerLabel.textContent = "2nd Semester Study Portal";
+      else footerLabel.textContent = "Study Portal";
     }
 
     // Update page title cleanly
     if (isOop) {
       const label = ui.oopSection === "theory" ? "Theory" : ui.oopSection === "practicals" ? "Practicals" : "Overview";
       document.title = `CEUC104 · OOP (${label}) — CharuStack`;
+    } else if (isOthers && othersTitle) {
+      document.title = othersTitle;
     } else if (isSoon && SUBJECT_MAP[ui.activeSubjectId]) {
       const s = SUBJECT_MAP[ui.activeSubjectId];
       document.title = `${s.code} · ${s.shortName} (Coming Soon) — CharuStack`;
@@ -228,7 +274,7 @@
     } else if (ui.route === "practicals") {
       document.title = `Practical Labs — CharuStack · 26CE064`;
     } else {
-      document.title = `CharuStack — 2nd Semester Study Portal · 26CE064`;
+      document.title = `CharuStack — Study Portal · 26CE064`;
     }
 
     syncAllIndicators();
@@ -292,6 +338,8 @@
         donePracs: Number(data.donePracs) || 0,
         totalPracs: Number(data.totalPracs) || 14
       };
+    } else if (data.type === "theme") {
+      applyTheme(data.theme === "light" ? "light" : "dark", false);
     } else if (data.type === "portal-home") {
       navigate("#home");
     }
@@ -327,14 +375,14 @@
       const footerHtml =
         mode === "theory"
           ? `<div class="launch-actions single">
-              <button type="button" class="launch-btn primary" data-launch="#oop/theory">Open OOP Theory <span aria-hidden="true">→</span></button>
+              <button type="button" class="launch-btn" data-launch="#oop/theory">Open OOP Theory <span aria-hidden="true">→</span></button>
             </div>`
           : mode === "practicals"
             ? `<div class="launch-actions single">
-                <button type="button" class="launch-btn primary" data-launch="#oop/practicals">Open OOP Practicals <span aria-hidden="true">→</span></button>
+                <button type="button" class="launch-btn" data-launch="#oop/practicals">Open OOP Practicals <span aria-hidden="true">→</span></button>
               </div>`
             : `<div class="launch-actions">
-                <button type="button" class="launch-btn primary" data-launch="#oop/theory">Theory <span aria-hidden="true">→</span></button>
+                <button type="button" class="launch-btn" data-launch="#oop/theory">Theory <span aria-hidden="true">→</span></button>
                 <button type="button" class="launch-btn" data-launch="#oop/practicals">Practical <span aria-hidden="true">→</span></button>
               </div>`;
 
@@ -400,8 +448,8 @@
     const pracCount = SUBJECTS.filter((s) => s.components.includes("practical")).length;
     const activeCount = SUBJECTS.filter((s) => s.status === "active").length;
 
-    let eyebrow = `SEM // 02 · ${escHtml(CFG.brand.university)} · ${escHtml(CFG.brand.rollNo)}`;
-    let titleHtml = `CharuStack <span>/ Sem 02</span>`;
+    let eyebrow = `${escHtml(CFG.brand.university)} · ${escHtml(CFG.brand.rollNo)}`;
+    let titleHtml = `CharuStack`;
     let subtitle = CFG.brand.subtitle;
     let modeBarHtml = "";
 
@@ -442,6 +490,23 @@
       <div class="subject-grid ${mode !== "home" ? `is-filtered count-${list.length}` : ""}">
         ${list.map((s) => renderCard(s, mode)).join("")}
       </div>
+      ${mode === "home" ? `
+      <div class="others-banner-wrap">
+        <button type="button" class="others-banner" data-open-hash="#others" aria-label="Open Others — 1st Semester Archive (WTF & CPF)">
+          <div class="others-banner-left">
+            <div class="others-banner-head">
+              <span class="others-banner-title">Others</span>
+              <span class="archive-badge">SEM // 01 ARCHIVE</span>
+            </div>
+            <p class="others-banner-sub">1st Semester Foundation Subjects — WTF &amp; CPF (DSA)</p>
+            <div class="others-preview-pills">
+              <span class="preview-pill wtf">WTF (HTML &bull; CSS &bull; JS)</span>
+              <span class="preview-pill cpf">CPF / DSA (C &bull; C++)</span>
+            </div>
+          </div>
+          <span class="others-banner-cta">Open Archive <span aria-hidden="true">→</span></span>
+        </button>
+      </div>` : ""}
     `;
 
     bindCardInteractions(container);
@@ -551,7 +616,10 @@
       { group: "Active Hub — Quick Launch", label: "OOP Practicals (14 MiniBank Labs)", code: "CEUC104", tag: "Labs →", isLive: true, accent: OOP_SUBJECT.accent, hash: "#oop/practicals", keywords: "oop java practical labs minibank ceuc104" },
       { group: "Portal Views", label: "Home — All 6 Subjects", code: "VIEW", tag: "6 Courses", isLive: false, accent: "#F4F4F6", hash: "#home", keywords: "home all subjects overview charustack" },
       { group: "Portal Views", label: "Theory Courses", code: "VIEW", tag: "4 Subjects", isLive: false, accent: "#F4F4F6", hash: "#theory", keywords: "theory lectures" },
-      { group: "Portal Views", label: "Practical Labs", code: "VIEW", tag: "5 Subjects", isLive: false, accent: "#F4F4F6", hash: "#practicals", keywords: "practicals labs" }
+      { group: "Portal Views", label: "Practical Labs", code: "VIEW", tag: "5 Subjects", isLive: false, accent: "#F4F4F6", hash: "#practicals", keywords: "practicals labs" },
+      { group: "1st Semester Archive (Others)", label: "Others — 1st Semester Archive", code: "SEM 01", tag: "WTF & CPF", isLive: false, accent: "#FF7A45", hash: "#others", keywords: "others archive sem 1 first semester" },
+      { group: "1st Semester Archive (Others)", label: "WTF — Web Technology Framework (HTML/CSS/JS)", code: "WTF", tag: "1st Sem", isLive: false, accent: "#FF7A45", hash: "#others/wtf", keywords: "wtf html css javascript web technology" },
+      { group: "1st Semester Archive (Others)", label: "CPF (DSA) — Computer Programming Foundation", code: "CEUC103", tag: "DSA · C/C++", isLive: false, accent: "#2DD4BF", hash: "#others/cpf", keywords: "cpf dsa data structures algorithms ceuc103 c cpp c++ programming file handling" }
     ];
 
     SUBJECTS.filter((s) => s.status !== "active").forEach((s) => {
@@ -654,6 +722,26 @@
       });
     });
 
+    // Theme toggle (syncs portal + embedded OOP module)
+    const initialTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    applyTheme(initialTheme, false);
+    const toggleTheme = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next, true);
+    };
+    $("#portal-theme-toggle")?.addEventListener("click", toggleTheme);
+    $("#oop-theme-toggle")?.addEventListener("click", toggleTheme);
+
+    $("#oop-frame")?.addEventListener("load", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      try {
+        $("#oop-frame").contentWindow.postMessage(
+          { source: "charustack-portal", type: "theme", theme: cur },
+          "*"
+        );
+      } catch (_) {}
+    });
+
     // Quick switcher triggers
     $("#open-switcher-btn")?.addEventListener("click", openSwitcher);
     $("#oop-open-switcher-btn")?.addEventListener("click", openSwitcher);
@@ -700,6 +788,22 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(syncAllIndicators);
     }
+
+    // Keep OOP iframe height synced dynamically with actual breadcrumb bar height (phone/tablet wrap-safe)
+    const subjectBar = $("#subject-topbar");
+    const syncOopBarHeight = () => {
+      if (subjectBar && !subjectBar.hidden) {
+        const h = Math.round(subjectBar.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty("--oop-bar-h", `${h}px`);
+      }
+    };
+    if (subjectBar && window.ResizeObserver) {
+      new ResizeObserver(syncOopBarHeight).observe(subjectBar);
+    }
+    window.addEventListener("resize", syncOopBarHeight, { passive: true });
+
+    // Expose navigation helper for Others module
+    window.CharuStackNav = navigate;
 
     // Initial route
     navigate(window.location.hash || "#home", false);

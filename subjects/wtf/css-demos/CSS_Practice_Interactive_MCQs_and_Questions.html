@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Practice — Interactive MCQs and Questions</title>
+<style>
+:root {
+  --bg:#f6f8fc;
+  --surface:#fff;
+  --text:#1f2937;
+  --muted:#667085;
+  --border:#d9e1ec;
+  --accent:#3157d5;
+  --accent-soft:#eef4ff;
+  --good:#0f9d78;
+  --good-soft:#ecfdf6;
+  --bad:#c73d54;
+  --bad-soft:#fff1f3;
+  --code:#172033;
+  --shadow:0 8px 20px rgba(20,35,60,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:linear-gradient(135deg,#15264e,#3157d5);color:#fff;padding:36px 20px}
+.wrap{max-width:1400px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(30px,4vw,48px)}
+header p{margin:0;max-width:1000px;color:#e7ecff}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#344054;padding:7px 10px;border-radius:8px}
+nav a:hover{background:var(--accent-soft);color:var(--accent)}
+main{max-width:1400px;margin:auto;padding:22px 15px 70px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 20px}
+.stat{background:white;border:1px solid var(--border);border-radius:12px;padding:15px;box-shadow:var(--shadow)}
+.stat b{font-size:26px;color:var(--accent)}
+.section{background:white;border:1px solid var(--border);border-radius:14px;margin:22px 0;overflow:hidden;box-shadow:var(--shadow);scroll-margin-top:75px}
+.section-head{padding:20px;border-bottom:1px solid var(--border)}
+.section-head h2{margin:0 0 6px;font-size:27px}
+.section-head p{margin:0;color:var(--muted)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border);background:#fafbfc}
+select,button{font:inherit}
+select{padding:9px 10px;border:1px solid #b9c4d4;border-radius:8px;background:white}
+button{border:0;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:700}
+.btn{background:var(--accent);color:white}
+.btn-secondary{background:#eef2f7;color:#344054;border:1px solid #d4dce8}
+.btn:hover{filter:brightness(.96)}
+.question-list{padding:16px;display:grid;gap:14px}
+.q-card{border:1px solid var(--border);border-radius:12px;padding:16px;background:white}
+.q-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.q-num{font-weight:800;color:var(--accent);min-width:42px}
+.q-text{flex:1;font-weight:700;white-space:pre-wrap}
+.topic{font-size:12px;background:var(--accent-soft);color:#2949aa;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.options{display:grid;gap:8px;margin:14px 0}
+.option{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:#fafbfc}
+.option:hover{border-color:#9fb2d8;background:#f6f8ff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.result{display:none;margin-top:12px;padding:12px;border-radius:9px}
+.result.show{display:block}
+.result.good{background:var(--good-soft);border-left:4px solid var(--good)}
+.result.bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.result .answer{font-weight:800;margin-bottom:4px}
+.explain{color:#344054}
+.answer-box{display:none;margin-top:13px;padding:13px;border-radius:9px;background:var(--good-soft);border-left:4px solid var(--good)}
+.answer-box.show{display:block}
+.practice-q{white-space:pre-wrap}
+.progress{margin-left:auto;color:var(--muted);font-weight:700}
+.note{margin:18px 20px;padding:14px;border-left:5px solid #e5a100;background:#fff8df;border-radius:9px}
+code{font-family:Consolas,"Courier New",monospace;background:#eef2f6;padding:2px 5px;border-radius:4px}
+footer{text-align:center;color:var(--muted);padding:28px}
+@media(max-width:900px){.summary{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.summary{grid-template-columns:1fr}.q-top{flex-wrap:wrap}.progress{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>CSS Practice — Interactive MCQs & Practice Questions</h1>
+    <p>Covers CSS syntax through Display and Visibility. Answers and explanations remain hidden until you check or reveal them.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#mcq">MCQs</a>
+    <a href="#practice">Practice Questions</a>
+    <span class="progress" id="overallProgress">Progress: 0 answered</span>
+  </div>
+</nav>
+
+<main>
+  <div class="summary">
+    <div class="stat"><div>MCQs</div><b id="mcqCount">0</b></div>
+    <div class="stat"><div>Practice Questions</div><b id="practiceCount">0</b></div>
+    <div class="stat"><div>MCQs Correct</div><b id="correctCount">0</b></div>
+    <div class="stat"><div>Answers Revealed</div><b id="revealCount">0</b></div>
+  </div>
+
+  <section class="section" id="mcq">
+    <div class="section-head">
+      <h2>Part A — Multiple Choice Questions</h2>
+      <p>Select an option, then click <strong>Check Answer</strong>. The correct answer and explanation appear only after checking.</p>
+    </div>
+    <div class="toolbar">
+      <label>Topic:
+        <select id="mcqFilter"><option value="All">All Topics</option></select>
+      </label>
+      <button class="btn-secondary" id="resetMcq" type="button">Reset MCQs</button>
+      <span class="progress" id="mcqProgress">0 / 0 checked</span>
+    </div>
+    <div class="note"><strong>Scenario-based MCQs:</strong> included in the question bank and marked with the topic <strong>Scenario</strong>.</div>
+    <div class="question-list" id="mcqList"></div>
+  </section>
+
+  <section class="section" id="practice">
+    <div class="section-head">
+      <h2>Part B — Practice Questions</h2>
+      <p>Attempt each question first. Click <strong>Show Answer & Explanation</strong> only when you want to verify your solution.</p>
+    </div>
+    <div class="toolbar">
+      <label>Topic:
+        <select id="practiceFilter"><option value="All">All Topics</option></select>
+      </label>
+      <button class="btn-secondary" id="hideAll" type="button">Hide All Answers</button>
+      <span class="progress" id="practiceProgress">0 / 0 revealed</span>
+    </div>
+    <div class="note"><strong>Scenario-based practice:</strong> multiple real-layout situations are included, including navigation, notification visibility, responsive cards, badges, and hero-image cropping.</div>
+    <div class="question-list" id="practiceList"></div>
+  </section>
+</main>
+
+<footer>CSS Practice Interactive Demo</footer>
+
+<script>
+const MCQS = [{"q": "Which is the correct CSS syntax?", "options": ["h1 = {color:red}", "h1 { color: red; }", "h1: color = red;", "{h1 color:red}"], "answer": 1, "exp": "A CSS rule uses a selector followed by declarations inside curly braces. Each declaration uses property:value syntax, such as color:red;", "topic": "Syntax"}, {"q": "In `p { color: blue; }`, what is `color`?", "options": ["Selector", "Value", "Property", "Element"], "answer": 2, "exp": "`p` is the selector, `color` is the property, and `blue` is the value.", "topic": "Syntax"}, {"q": "Which CSS method is most suitable when the same style is required on several webpages?", "options": ["Inline CSS", "Internal CSS", "External CSS", "Attribute CSS"], "answer": 2, "exp": "External CSS stores rules in a separate stylesheet that can be linked from many HTML pages, making reuse and maintenance easier.", "topic": "CSS Types"}, {"q": "Which symbol is used for a class selector?", "options": ["#", ".", "*", "@"], "answer": 1, "exp": "A class selector starts with a dot, for example `.card { ... }`.", "topic": "Selectors"}, {"q": "Which symbol is used for an ID selector?", "options": [".", "#", ":", ">"], "answer": 1, "exp": "An ID selector starts with `#`, for example `#header { ... }`.", "topic": "Selectors"}, {"q": "Which selector selects every HTML element?", "options": ["all", "#", "*", "."], "answer": 2, "exp": "The universal selector `*` matches all elements.", "topic": "Selectors"}, {"q": "Given `p{color:blue}`, `.note{color:green}`, `#message{color:red}` and `<p class=\"note\" id=\"message\">Hello</p>`, what color normally appears?", "options": ["Blue", "Green", "Red", "Black"], "answer": 2, "exp": "The ID selector `#message` has higher specificity than the class selector and element selector, so red wins.", "topic": "Specificity"}, {"q": "Which concept determines which competing CSS rule has higher priority?", "options": ["Animation", "Specificity", "Padding", "Overflow"], "answer": 1, "exp": "Specificity is part of the cascade and helps decide which selector wins when multiple rules target the same element.", "topic": "Specificity"}, {"q": "Which property normally inherits from a parent element?", "options": ["margin", "border", "color", "width"], "answer": 2, "exp": "Text-related properties such as `color` commonly inherit. Box properties such as margin, border, and width generally do not.", "topic": "Inheritance"}, {"q": "What does the selector `div p` mean?", "options": ["All div elements after a p", "Every p located anywhere inside a div", "Only direct child paragraphs", "Only the first paragraph"], "answer": 1, "exp": "A space is the descendant combinator. It selects matching descendants at any nesting depth.", "topic": "Combinators"}, {"q": "What does `div > p` select?", "options": ["Every paragraph on the webpage", "Every descendant paragraph", "Only paragraphs that are direct children of the div", "The first div"], "answer": 2, "exp": "`>` is the child combinator and matches only direct children.", "topic": "Combinators"}, {"q": "What does `h2 + p` select?", "options": ["Every paragraph inside h2", "Every paragraph after h2", "The immediately following sibling paragraph", "The parent paragraph"], "answer": 2, "exp": "`+` is the adjacent sibling combinator. It selects the first matching sibling immediately after the first element.", "topic": "Combinators"}, {"q": "What does `input[type=\"email\"]` target?", "options": ["Every input", "Inputs having type=\"email\"", "Elements having class email", "Email links"], "answer": 1, "exp": "This is an attribute selector. It matches input elements whose `type` attribute is exactly `email`.", "topic": "Attribute Selectors"}, {"q": "Which is a pseudo-class?", "options": ["::before", "::first-letter", ":hover", "::after"], "answer": 2, "exp": "Pseudo-classes use one colon and represent states or structural conditions, such as `:hover` and `:focus`.", "topic": "Pseudo"}, {"q": "Which is a pseudo-element?", "options": [":hover", ":focus", ":nth-child()", "::first-letter"], "answer": 3, "exp": "Pseudo-elements use double colons and target a sub-part or generated part of an element, such as `::first-letter`.", "topic": "Pseudo"}, {"q": "What happens with `button:hover { background-color:red; }`?", "options": ["Button permanently becomes red", "Button becomes red while hovered", "Button disappears", "Button becomes red only after clicking"], "answer": 1, "exp": "`:hover` applies while the pointing device is positioned over the element.", "topic": "Pseudo"}, {"q": "Which color format explicitly includes an alpha/transparency value?", "options": ["rgb()", "HEX only", "rgba()", "Named color only"], "answer": 2, "exp": "`rgba()` contains red, green, blue, and alpha. Alpha controls opacity.", "topic": "Colors"}, {"q": "In `rgba(255,0,0,0.5)`, what does `0.5` represent?", "options": ["Font size", "Brightness", "Alpha/transparency", "Red intensity"], "answer": 2, "exp": "The fourth value is alpha. `0` is fully transparent and `1` is fully opaque.", "topic": "Colors"}, {"q": "In `background: linear-gradient(...), url(\"image.jpg\");`, which layer is painted on top?", "options": ["url()", "linear-gradient()", "Both are always equally visible", "Order does not matter"], "answer": 1, "exp": "For multiple backgrounds, the first listed layer is painted on top of later layers.", "topic": "Background"}, {"q": "What is the purpose of `background-size: cover;`?", "options": ["Repeat the background", "Hide the background", "Scale the background to cover the entire element", "Center the text"], "answer": 2, "exp": "`cover` scales the background so the element is fully covered. Cropping may occur.", "topic": "Background"}, {"q": "Which property controls the distance between lines of text?", "options": ["letter-spacing", "line-height", "text-transform", "font-style"], "answer": 1, "exp": "`line-height` controls the vertical spacing between text lines.", "topic": "Text"}, {"q": "Which property converts text visually to uppercase?", "options": ["font-transform", "text-case", "text-transform", "font-style"], "answer": 2, "exp": "`text-transform: uppercase;` changes the visual casing without changing the original HTML text.", "topic": "Text"}, {"q": "Which declaration creates rounded corners?", "options": ["border-style: round;", "border-radius: 10px;", "corner: 10px;", "border-round: 10px;"], "answer": 1, "exp": "`border-radius` rounds the element's corners.", "topic": "Borders"}, {"q": "What does `box-shadow` primarily create?", "options": ["Space outside an element", "A shadow around an element", "A border only", "Text alignment"], "answer": 1, "exp": "`box-shadow` paints a shadow around or inside an element without changing the box model size.", "topic": "Borders"}, {"q": "Which box-model component is immediately outside the content?", "options": ["Margin", "Border", "Padding", "Shadow"], "answer": 2, "exp": "From inside to outside: content → padding → border → margin.", "topic": "Box Model"}, {"q": "Which is the correct box-model order from inside to outside?", "options": ["Content → Margin → Border → Padding", "Content → Padding → Border → Margin", "Margin → Content → Padding → Border", "Content → Border → Margin → Padding"], "answer": 1, "exp": "Padding surrounds content, border surrounds padding, and margin is outside the border.", "topic": "Box Model"}, {"q": "For `width:200px; padding:20px; border:5px solid; box-sizing:content-box;`, what is the total outer width excluding margin?", "options": ["200px", "220px", "240px", "250px"], "answer": 3, "exp": "Total = 200 + 20 + 20 + 5 + 5 = 250px.", "topic": "Box Sizing"}, {"q": "With `box-sizing:border-box; width:200px;`, the declared 200px includes what?", "options": ["Content only", "Content + padding only", "Content + padding + border", "Margin also"], "answer": 2, "exp": "In border-box, width includes content, padding, and border. Margin remains outside.", "topic": "Box Sizing"}, {"q": "Which global rule is commonly used to make sizing calculations easier?", "options": ["*{display:block;}", "*{box-sizing:border-box;}", "*{margin:auto;}", "*{width:100%;}"], "answer": 1, "exp": "Using `box-sizing:border-box` globally makes declared width include padding and border.", "topic": "Box Sizing"}, {"q": "What does `max-width:600px;` mean?", "options": ["Width must always be 600px", "Element cannot become wider than 600px", "Element cannot become smaller than 600px", "Height becomes 600px"], "answer": 1, "exp": "`max-width` sets an upper bound. The element can still be narrower.", "topic": "Sizing"}, {"q": "Which display value normally keeps elements on the same line when space is available?", "options": ["block", "inline", "none", "grid"], "answer": 1, "exp": "Inline elements participate in line layout and normally stay beside surrounding inline content.", "topic": "Display"}, {"q": "Which display value normally starts the element on a new line?", "options": ["inline", "none", "block", "hidden"], "answer": 2, "exp": "A block-level box normally starts on a new line and takes available width.", "topic": "Display"}, {"q": "Which combines inline placement with normal width and height control?", "options": ["display:inline", "display:block", "display:inline-block", "visibility:hidden"], "answer": 2, "exp": "`inline-block` stays inline externally but behaves like a measurable box.", "topic": "Display"}, {"q": "What happens with `display:none;`?", "options": ["Element becomes transparent but keeps space", "Element is removed from layout", "Element moves to another line", "Element becomes inline"], "answer": 1, "exp": "`display:none` generates no layout box, so the element and its space disappear.", "topic": "Display"}, {"q": "What happens with `visibility:hidden;`?", "options": ["Element and its space both disappear", "Element is removed from layout", "Element becomes invisible but its layout space remains", "Element becomes display:block"], "answer": 2, "exp": "`visibility:hidden` hides rendering but keeps the element's layout space.", "topic": "Visibility"}, {"q": "Scenario: A horizontal navigation needs links to sit beside each other, but each link must have width:120px and height:40px. Which display value is the best match among the concepts covered?", "options": ["inline", "block", "inline-block", "none"], "answer": 2, "exp": "`inline-block` allows items to remain side-by-side while respecting explicit width and height.", "topic": "Scenario"}, {"q": "Scenario: A notification is dismissed and the content below it should immediately move upward into the freed space. Which rule is appropriate?", "options": ["visibility:hidden", "display:none", "opacity:0", "color:transparent"], "answer": 1, "exp": "`display:none` removes the element from layout, so surrounding content reflows into the freed space.", "topic": "Scenario"}, {"q": "Scenario: A hero section uses a photo and white heading text. The heading is difficult to read on bright parts of the image. Which technique best improves readability while keeping the photo visible?", "options": ["Remove the image", "Add a semi-transparent gradient layer before the image in the background list", "Use display:none on the image", "Set background-repeat:repeat"], "answer": 1, "exp": "A semi-transparent gradient overlay darkens or colors the image while allowing it to remain visible underneath.", "topic": "Scenario"}];
+const PRACTICE = [{"q": "Identify the selector, property, and value in `h2 { color: navy; }`.", "a": "Selector: `h2`  •  Property: `color`  •  Value: `navy`", "exp": "A CSS rule has a selector followed by declarations. In each declaration, the property appears before the colon and the value after it.", "topic": "Syntax"}, {"q": "Correct the errors in `p { color = blue; font-size 20px; background-color yellow; }`.", "a": "`p { color: blue; font-size: 20px; background-color: yellow; }`", "exp": "CSS declarations require a colon between property and value and should be separated with semicolons.", "topic": "Syntax"}, {"q": "State the CSS type used by each: `<p style=\"color:red\">`, a `<style>` block in the page, and `<link rel=\"stylesheet\" href=\"style.css\">`.", "a": "Inline CSS; Internal CSS; External CSS.", "exp": "Inline CSS is written in the element's `style` attribute, internal CSS in a `<style>` element, and external CSS in a separate stylesheet linked with `<link>`.", "topic": "CSS Types"}, {"q": "Write selectors for: all `<p>` elements; `id=\"header\"`; `class=\"card\"`; every HTML element.", "a": "`p`  •  `#header`  •  `.card`  •  `*`", "exp": "Element selectors use the tag name, ID selectors use `#`, class selectors use `.`, and the universal selector is `*`.", "topic": "Selectors"}, {"q": "Why is a class generally preferred when the same style is required for multiple elements?", "a": "Because a class is reusable and can be applied to many elements, whereas an ID should normally identify one unique element.", "exp": "Classes are designed for reusable styling patterns. IDs are primarily unique document identifiers and also create higher specificity.", "topic": "Selectors"}, {"q": "Predict the color: `p{color:blue}` and `.message{color:green}` applied to `<p class=\"message\">Welcome</p>`.", "a": "Green.", "exp": "The class selector `.message` is more specific than the element selector `p`.", "topic": "Specificity"}, {"q": "Predict the final color for `p{blue}`, `.info{green}`, `#notice{red}` on `<p id=\"notice\" class=\"info\">Important</p>`.", "a": "Red.", "exp": "The ID selector `#notice` has higher specificity than the class and element selectors.", "topic": "Specificity"}, {"q": "Given `section { color: purple; }` and `<section><p>Hello World</p></section>`, what color will the paragraph normally have?", "a": "Purple.", "exp": "`color` normally inherits from parent to child when the child has no overriding color rule.", "topic": "Inheritance"}, {"q": "Write CSS to make all paragraphs anywhere inside a `<section>` blue.", "a": "`section p { color: blue; }`", "exp": "The space combinator selects paragraph descendants at any nesting depth inside the section.", "topic": "Combinators"}, {"q": "Write CSS to select only paragraphs that are direct children of `.container`.", "a": "`.container > p { ... }`", "exp": "The child combinator `>` matches only direct children, not deeper descendants.", "topic": "Combinators"}, {"q": "Write a selector to target only the first `<p>` immediately following an `<h2>`.", "a": "`h2 + p`", "exp": "The adjacent sibling combinator `+` selects the immediately following matching sibling.", "topic": "Combinators"}, {"q": "Write a selector to style every paragraph occurring later after an `<h2>` as a sibling.", "a": "`h2 ~ p`", "exp": "The general sibling combinator `~` selects matching later siblings under the same parent.", "topic": "Combinators"}, {"q": "Write CSS to give a blue border only to `<input type=\"email\">` without a class or ID.", "a": "`input[type=\"email\"] { border: 2px solid blue; }`", "exp": "An attribute selector can match the element based on an exact attribute value.", "topic": "Attribute Selectors"}, {"q": "Write a hover rule that changes a button's background color to red.", "a": "`button:hover { background-color: red; }`", "exp": "`:hover` is a pseudo-class that applies while a pointing device is over the element.", "topic": "Pseudo"}, {"q": "Write a focus rule that changes an input's border to blue when it receives focus.", "a": "`input:focus { border: 2px solid blue; }`", "exp": "`:focus` applies when the element has keyboard or pointer focus.", "topic": "Pseudo"}, {"q": "Given a list of HTML, CSS, JavaScript, write CSS that styles only the second list item.", "a": "`li:nth-child(2) { ... }`", "exp": "`:nth-child(2)` matches an element that is the second child of its parent.", "topic": "Pseudo"}, {"q": "Write CSS that makes the first letter of every paragraph 32px.", "a": "`p::first-letter { font-size: 32px; }`", "exp": "`::first-letter` is a pseudo-element that targets the first rendered letter of a block container.", "topic": "Pseudo"}, {"q": "Add a star before `<p class=\"important\">Important Information</p>` using CSS only.", "a": "`.important::before { content: \"★ \"; }`", "exp": "`::before` generates a pseudo-element before the element's content. The `content` property provides the generated text.", "topic": "Pseudo"}, {"q": "Represent red using a named color, RGB, and HEX.", "a": "`red`  •  `rgb(255,0,0)`  •  `#ff0000`", "exp": "All three notations can represent the same red color using different formats.", "topic": "Colors"}, {"q": "Explain the difference between `rgb(49,87,213)` and `rgba(49,87,213,0.5)`.", "a": "The first is an RGB color without an explicit alpha value. The second uses the same RGB channels with 50% alpha.", "exp": "Alpha controls opacity. Lower alpha allows content/background layers underneath to show through.", "topic": "Colors"}, {"q": "Write CSS to use `banner.jpg` as the background of `.hero`.", "a": "`.hero { background-image: url(\"banner.jpg\"); }`", "exp": "`background-image` accepts an image reference with `url(...)`.", "topic": "Background"}, {"q": "Make a hero background image cover the entire hero, stay centered, and not repeat.", "a": "`.hero { background-size: cover; background-position: center; background-repeat: no-repeat; }`", "exp": "`cover` fills the element, `center` controls cropping alignment, and `no-repeat` prevents tiling.", "topic": "Background"}, {"q": "Explain `background-size: cover` vs `contain`.", "a": "`cover` fills the element completely and may crop the image. `contain` shows the complete image and may leave empty space.", "exp": "The difference is whether filling the element or preserving the entire image is the priority.", "topic": "Background"}, {"q": "For `background: linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)), url(\"hero.jpg\");`: which layer is on top, why is the JPG visible, and why does readability improve?", "a": "The gradient is on top. The JPG remains visible because the gradient uses alpha transparency. The darker overlay increases contrast for light text.", "exp": "CSS paints multiple backgrounds from first to last. Semi-transparent upper layers allow lower layers to show through.", "topic": "Background"}, {"q": "Write CSS to make a paragraph blue, 20px, Arial, bold, and center-aligned.", "a": "`p { color: blue; font-size: 20px; font-family: Arial, sans-serif; font-weight: bold; text-align: center; }`", "exp": "Each declaration controls one aspect of typography or alignment.", "topic": "Text"}, {"q": "What is the difference between `letter-spacing:3px` and `line-height:2`?", "a": "`letter-spacing` changes horizontal spacing between characters. `line-height` changes vertical spacing between text lines.", "exp": "They affect different dimensions of typography: character spacing vs line spacing.", "topic": "Text"}, {"q": "Write CSS to display `welcome to css` visually in uppercase without changing the HTML text.", "a": "`text-transform: uppercase;`", "exp": "`text-transform` changes visual casing while leaving the source text unchanged.", "topic": "Text"}, {"q": "Name the properties for italic text, bold text, underline, center alignment, font family, and letter spacing.", "a": "`font-style`, `font-weight`, `text-decoration`, `text-align`, `font-family`, `letter-spacing`.", "exp": "These are the standard CSS properties for those typography effects.", "topic": "Text"}, {"q": "Create a box with a 2px solid blue border, 15px rounded corners, 20px padding, and 30px margin.", "a": "`.box { border:2px solid blue; border-radius:15px; padding:20px; margin:30px; }`", "exp": "Border defines the edge, border-radius rounds it, padding creates inner spacing, and margin creates outer spacing.", "topic": "Borders"}, {"q": "What spacing is between content and border, and what spacing is outside the border?", "a": "Padding is between content and border. Margin is outside the border.", "exp": "These are two different layers of the CSS box model.", "topic": "Box Model"}, {"q": "Calculate total width for `width:300px; padding:20px; border:5px solid; box-sizing:content-box;` excluding margin.", "a": "350px.", "exp": "300 + 20 + 20 + 5 + 5 = 350px.", "topic": "Box Sizing"}, {"q": "Calculate final outer width for `width:300px; padding:20px; border:5px solid; box-sizing:border-box;`.", "a": "300px.", "exp": "With border-box, the declared width includes content, padding, and border.", "topic": "Box Sizing"}, {"q": "For the previous border-box example, calculate the content width.", "a": "250px.", "exp": "Content width = 300 − 40px horizontal padding − 10px horizontal border = 250px.", "topic": "Box Sizing"}, {"q": "Explain `width:500px` vs `max-width:500px`.", "a": "`width:500px` requests a 500px width. `max-width:500px` sets only an upper limit, so the element may be narrower.", "exp": "`max-width` is useful for responsive designs because it allows shrinking below the maximum.", "topic": "Sizing"}, {"q": "Why is `width:100%; max-width:400px;` often more responsive than only `width:400px;`?", "a": "It can shrink with a narrow container but will not grow beyond 400px.", "exp": "The percentage provides flexibility while max-width provides an upper bound.", "topic": "Sizing"}, {"q": "What is the purpose of `min-height:200px;`?", "a": "It prevents the element from becoming shorter than 200px, while still allowing it to grow taller if content requires.", "exp": "Minimum constraints provide a lower bound rather than forcing one exact height.", "topic": "Sizing"}, {"q": "Given three spans with `display:inline`, will A, B, and C normally appear vertically or on the same line? Explain.", "a": "They normally appear on the same line when space is available.", "exp": "Inline elements participate in line layout and do not normally force a new line.", "topic": "Display"}, {"q": "If the spans are changed to `display:block`, how does the layout change?", "a": "Each span normally starts on a new line and occupies its own block row.", "exp": "Block boxes participate in block layout rather than inline line layout.", "topic": "Display"}, {"q": "Why may `width:200px; height:80px;` not behave as expected on `display:inline`?", "a": "Normal inline boxes do not use explicit width and height like block or inline-block boxes.", "exp": "Inline formatting is primarily content-driven. Use inline-block when explicit box dimensions are needed while remaining inline.", "topic": "Display"}, {"q": "Which value should be used when boxes must stay next to each other and still have defined width and height: inline, block, or inline-block?", "a": "`inline-block`.", "exp": "It combines inline placement with box-like sizing.", "topic": "Display"}, {"q": "For `visibility:hidden`, does space remain for the hidden element?", "a": "Yes.", "exp": "The element is visually hidden but still participates in layout.", "topic": "Visibility"}, {"q": "For `display:none`, does space remain for the hidden element?", "a": "No.", "exp": "The element generates no layout box, so its space disappears.", "topic": "Visibility"}, {"q": "Find and correct the error: `.title { color = red; }`.", "a": "`.title { color: red; }`", "exp": "CSS declarations use a colon, not an equals sign.", "topic": "Debugging"}, {"q": "Find the syntax problem: `#card { background-color: blue color: white; }`.", "a": "A semicolon is missing after `blue`: `#card { background-color: blue; color: white; }`.", "exp": "Declarations inside the same rule must be separated.", "topic": "Debugging"}, {"q": "Why does `<p class=\"notice\">Important</p>` not match `#notice { color:red; }`? Correct it.", "a": "Because `#notice` targets an ID, not a class. Use `.notice { color:red; }` or change the HTML to `id=\"notice\"`.", "exp": "Class selectors and ID selectors use different symbols and match different attributes.", "topic": "Debugging"}, {"q": "Why is `<span class=\"hidden\">Secret</span>` still visible if the CSS rule is `.hidden-by-display { display:none; }`?", "a": "The class names do not match. Change the HTML class or change the selector to `.hidden`.", "exp": "A CSS selector only applies when it actually matches the element.", "topic": "Debugging"}, {"q": "A developer expects a box with `width:200px; padding:20px; border:5px` to remain exactly 200px wide. What should be added?", "a": "`box-sizing: border-box;`", "exp": "Border-box includes padding and border inside the declared width.", "topic": "Box Sizing"}, {"q": "A navigation has links that must stay horizontal and have width:120px, height:40px, and padding. Which display value is suitable among the covered values?", "a": "`display:inline-block;`", "exp": "Inline-block allows horizontal placement while accepting explicit width, height, and padding.", "topic": "Scenario"}, {"q": "A notification should disappear and surrounding elements should move into the freed space. Use `visibility:hidden` or `display:none`?", "a": "`display:none`.", "exp": "It removes the element from layout. `visibility:hidden` would preserve the original space.", "topic": "Scenario"}, {"q": "An element must become invisible but the page layout must not move. Which should be used?", "a": "`visibility:hidden`.", "exp": "The element stays in layout while its visual rendering is hidden.", "topic": "Scenario"}, {"q": "Write CSS for a responsive profile card that uses all available width on small screens, never exceeds 400px, has 20px padding, and predictable sizing.", "a": "`.card { width:100%; max-width:400px; padding:20px; box-sizing:border-box; }`", "exp": "The percentage lets the card shrink, max-width caps it, and border-box keeps padding inside the declared width.", "topic": "Sizing"}, {"q": "Write CSS for a hero with `hero.jpg`, full coverage, centered image, no repeat, semi-transparent dark overlay, and centered white heading.", "a": ".hero { background: linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)), url(\"hero.jpg\"); background-size:cover; background-position:center; background-repeat:no-repeat; color:white; text-align:center; }", "exp": "The gradient is the top layer and uses transparency so the image remains visible while text contrast improves.", "topic": "Background"}, {"q": "Predict the final color for `p{black}`, `.message{blue}`, `section .message{green}`, `#main-message{red}` applied to `<section><p class=\"message\" id=\"main-message\">CSS Practice</p></section>`.", "a": "Red.", "exp": "The ID selector `#main-message` has the highest specificity among the listed selectors.", "topic": "Specificity"}, {"q": "Given `<div><p>A</p><section><p>B</p></section><p>C</p></div>`, which paragraphs match `div p` and which match `div > p`?", "a": "`div p` matches A, B, and C. `div > p` matches only A and C.", "exp": "The descendant selector reaches any depth; the child selector only matches direct children.", "topic": "Combinators"}, {"q": "For `.card { width:320px; padding:25px; border:5px solid; margin:20px; box-sizing:content-box; }`, calculate content width, width including padding, width including border, and total horizontal space including margin.", "a": "Content = 320px; with padding = 370px; with border = 380px; including left/right margin = 420px.", "exp": "Add both horizontal sides at each layer: +50 padding, +10 border, +40 margin.", "topic": "Box Model"}, {"q": "Change only one declaration so `.box { display:inline; width:150px; height:80px; }` stays on the same line and respects width/height.", "a": "Change `display:inline` to `display:inline-block`.", "exp": "Inline-block preserves inline placement while enabling normal box sizing.", "topic": "Display"}, {"q": "Why does `visibility:hidden` create an apparent blank area while `display:none` does not?", "a": "`visibility:hidden` keeps the element's layout box; `display:none` removes the layout box entirely.", "exp": "The difference is participation in layout, not just visual visibility.", "topic": "Visibility"}, {"q": "Scenario: A product card title uses a very long word and the design requires the card width to shrink on small screens but never exceed 360px. Which width constraints would you apply?", "a": "Use `width:100%; max-width:360px;` and usually `box-sizing:border-box;`.", "exp": "The percentage lets the card respond to smaller containers while the maximum prevents overgrowth. Border-box keeps padding and borders within predictable width.", "topic": "Scenario"}, {"q": "Scenario: Three badges need to remain in one line when space allows, each exactly 110px wide and 36px high. What display value and basic sizing would you use?", "a": "`.badge { display:inline-block; width:110px; height:36px; }`", "exp": "Inline-block is designed for inline placement combined with measurable box dimensions.", "topic": "Scenario"}, {"q": "Scenario: A hero photo contains a person's face near the top. With `background-size:cover`, the face is getting cropped on shorter screens. Which property should you adjust first?", "a": "Adjust `background-position`, for example `background-position:center top;`.", "exp": "With cover, cropping is expected. Background-position controls which area of the image is prioritized within the crop.", "topic": "Scenario"}];
+
+const state = {
+  mcqChecked: new Set(),
+  mcqCorrect: new Set(),
+  practiceShown: new Set()
+};
+
+const mcqList = document.getElementById('mcqList');
+const practiceList = document.getElementById('practiceList');
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;');
+}
+
+function renderInlineCode(s) {
+  let e = escapeHtml(s);
+  return e.replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function fillFilter(selectId, data) {
+  const sel = document.getElementById(selectId);
+  [...new Set(data.map(x=>x.topic))].sort().forEach(t=>{
+    const o=document.createElement('option');
+    o.value=t;o.textContent=t;sel.appendChild(o);
+  });
+}
+
+function renderMCQs() {
+  const filter=document.getElementById('mcqFilter').value;
+  mcqList.innerHTML='';
+  MCQS.forEach((item,i)=>{
+    if(filter!=='All' && item.topic!==filter) return;
+    const card=document.createElement('article');
+    card.className='q-card';
+    card.dataset.index=i;
+    const opts=item.options.map((opt,j)=>`
+      <label class="option">
+        <input type="radio" name="mcq_${i}" value="${j}">
+        <span><strong>${String.fromCharCode(65+j)}.</strong> ${renderInlineCode(opt)}</span>
+      </label>`).join('');
+    card.innerHTML=`
+      <div class="q-top">
+        <div class="q-num">Q${i+1}</div>
+        <div class="q-text">${renderInlineCode(item.q)}</div>
+        <div class="topic">${item.topic}</div>
+      </div>
+      <div class="options">${opts}</div>
+      <div class="actions">
+        <button type="button" class="btn check-btn">Check Answer</button>
+      </div>
+      <div class="result" aria-live="polite"></div>`;
+    mcqList.appendChild(card);
+  });
+}
+
+function renderPractice() {
+  const filter=document.getElementById('practiceFilter').value;
+  practiceList.innerHTML='';
+  PRACTICE.forEach((item,i)=>{
+    if(filter!=='All' && item.topic!==filter) return;
+    const card=document.createElement('article');
+    card.className='q-card';
+    card.dataset.index=i;
+    const shown=state.practiceShown.has(i);
+    card.innerHTML=`
+      <div class="q-top">
+        <div class="q-num">Q${i+1}</div>
+        <div class="q-text practice-q">${renderInlineCode(item.q)}</div>
+        <div class="topic">${item.topic}</div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="btn reveal-btn">${shown ? 'Hide Answer' : 'Show Answer & Explanation'}</button>
+      </div>
+      <div class="answer-box ${shown?'show':''}">
+        <div class="answer"><strong>Answer:</strong> ${renderInlineCode(item.a)}</div>
+        <div class="explain"><strong>Explanation:</strong> ${renderInlineCode(item.exp)}</div>
+      </div>`;
+    practiceList.appendChild(card);
+  });
+}
+
+function updateStats(){
+  document.getElementById('mcqCount').textContent=MCQS.length;
+  document.getElementById('practiceCount').textContent=PRACTICE.length;
+  document.getElementById('correctCount').textContent=state.mcqCorrect.size;
+  document.getElementById('revealCount').textContent=state.practiceShown.size;
+  document.getElementById('mcqProgress').textContent=`${state.mcqChecked.size} / ${MCQS.length} checked`;
+  document.getElementById('practiceProgress').textContent=`${state.practiceShown.size} / ${PRACTICE.length} revealed`;
+  document.getElementById('overallProgress').textContent=`Progress: ${state.mcqChecked.size + state.practiceShown.size} answered/revealed`;
+}
+
+mcqList.addEventListener('click',e=>{
+  const btn=e.target.closest('.check-btn');
+  if(!btn) return;
+  const card=btn.closest('.q-card');
+  const i=Number(card.dataset.index);
+  const chosen=card.querySelector(`input[name="mcq_${i}"]:checked`);
+  const result=card.querySelector('.result');
+  if(!chosen){
+    result.className='result show bad';
+    result.innerHTML='<div class="answer">Choose an option first.</div>';
+    return;
+  }
+  const selected=Number(chosen.value);
+  const item=MCQS[i];
+  state.mcqChecked.add(i);
+  if(selected===item.answer) state.mcqCorrect.add(i); else state.mcqCorrect.delete(i);
+  const correctLetter=String.fromCharCode(65+item.answer);
+  result.className='result show ' + (selected===item.answer?'good':'bad');
+  result.innerHTML=`
+    <div class="answer">${selected===item.answer?'Correct.':'Incorrect.'} Correct answer: ${correctLetter}. ${renderInlineCode(item.options[item.answer])}</div>
+    <div class="explain"><strong>Explanation:</strong> ${renderInlineCode(item.exp)}</div>`;
+  updateStats();
+});
+
+practiceList.addEventListener('click',e=>{
+  const btn=e.target.closest('.reveal-btn');
+  if(!btn) return;
+  const card=btn.closest('.q-card');
+  const i=Number(card.dataset.index);
+  if(state.practiceShown.has(i)) state.practiceShown.delete(i); else state.practiceShown.add(i);
+  renderPractice();
+  updateStats();
+});
+
+document.getElementById('mcqFilter').addEventListener('change',renderMCQs);
+document.getElementById('practiceFilter').addEventListener('change',renderPractice);
+
+document.getElementById('resetMcq').addEventListener('click',()=>{
+  state.mcqChecked.clear();
+  state.mcqCorrect.clear();
+  renderMCQs();
+  updateStats();
+});
+
+document.getElementById('hideAll').addEventListener('click',()=>{
+  state.practiceShown.clear();
+  renderPractice();
+  updateStats();
+});
+
+fillFilter('mcqFilter',MCQS);
+fillFilter('practiceFilter',PRACTICE);
+renderMCQs();
+renderPractice();
+updateStats();
+</script>
+</body>
+</html>

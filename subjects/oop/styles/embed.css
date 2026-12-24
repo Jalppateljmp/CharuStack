@@ -26,10 +26,11 @@ html.cs-embedded .topbar-inner {
   max-width: 1440px;
 }
 
-/* Hide redundant primary tabs & author pill inside iframe — handled by
-   CharuStack's slim top breadcrumb bar right above this toolbar. */
+/* Hide redundant primary tabs, theme button & author pill inside iframe — handled by
+   CharuStack's slim top breadcrumb bar right above this toolbar (synced via postMessage). */
 html.cs-embedded .primary-nav .nav-tab,
 html.cs-embedded #topbar-author-pill,
+html.cs-embedded #theme-toggle,
 html.cs-embedded .mobile-nav-drawer .nav-tab {
   display: none !important;
 }
@@ -95,9 +96,33 @@ html.cs-embedded .popover {
 
 @media (max-width: 900px) {
   html.cs-embedded .topbar-inner {
-    padding: 8px 14px;
+    padding: 8px 12px;
+    gap: 8px;
   }
   html.cs-embedded .brand-ext {
     display: none;
+  }
+  html.cs-embedded .topbar-left {
+    gap: 8px;
+  }
+  html.cs-embedded .topbar-right {
+    gap: 6px;
+  }
+  html.cs-embedded .nav-search-btn .lbl-text,
+  html.cs-embedded .nav-search-btn kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  html.cs-embedded .brand-name {
+    font-size: 13px;
+  }
+  html.cs-embedded .primary-nav {
+    display: none;
+  }
+  html.cs-embedded .nav-cta-btn {
+    padding: 6px 10px;
+    font-size: 12px;
   }
 }
