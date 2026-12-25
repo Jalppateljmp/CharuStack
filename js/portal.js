@@ -25,7 +25,6 @@
     if (meta) meta.setAttribute("content", mode === "light" ? "#F5F5F7" : "#050507");
     const nextLabel = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
     $("#portal-theme-toggle")?.setAttribute("aria-label", nextLabel);
-    $("#oop-theme-toggle")?.setAttribute("aria-label", nextLabel);
     if (syncToOop && ui.oopIframeLoaded) {
       const iframe = $("#oop-frame");
       try {
@@ -143,7 +142,7 @@
   function syncAllIndicators() {
     requestAnimationFrame(() => {
       positionIndicator("#portal-topbar .seg-nav", "#main-seg-indicator");
-      positionIndicator("#subject-topbar .seg-nav", "#oop-seg-indicator");
+      positionIndicator("#oop-seg-nav", "#oop-seg-indicator");
     });
   }
 
@@ -158,16 +157,15 @@
     if (head === "theory") return { route: "theory" };
     if (head === "practicals" || head === "practical") return { route: "practicals" };
     if (head === "oop") {
-      if (sub === "theory") return { route: "oop", oopSection: "theory" };
       if (sub === "practicals" || sub === "practical") return { route: "oop", oopSection: "practicals" };
-      return { route: "oop", oopSection: "home" };
+      // Overview removed — #oop, #oop/overview, #oop/theory all route directly to Theory
+      return { route: "oop", oopSection: "theory", redirectHash: sub !== "theory" ? "#oop/theory" : null };
     }
     if (head === "subject" && sub) {
       if (sub === "oop") {
         const sec = (parts[2] || "").toLowerCase();
-        if (sec === "theory") return { route: "oop", oopSection: "theory" };
-        if (sec === "practicals" || sec === "practical") return { route: "oop", oopSection: "practicals" };
-        return { route: "oop", oopSection: "home" };
+        if (sec === "practicals" || sec === "practical") return { route: "oop", oopSection: "practicals", redirectHash: "#oop/practicals" };
+        return { route: "oop", oopSection: "theory", redirectHash: "#oop/theory" };
       }
       if (SUBJECT_MAP[sub]) return { route: "subject", subjectId: sub };
     }
@@ -188,10 +186,14 @@
     } else if (parsed.route === "others") {
       ui.othersParts = parsed.othersParts || ["others"];
     } else if (parsed.route === "oop") {
-      ui.oopSection = parsed.oopSection || "home";
+      ui.oopSection = parsed.oopSection || "theory";
     }
 
-    if (push && window.location.hash !== targetHash) {
+    if (parsed.redirectHash) {
+      if (window.location.hash !== parsed.redirectHash) {
+        history.replaceState(null, "", parsed.redirectHash);
+      }
+    } else if (push && window.location.hash !== targetHash) {
       history.pushState(null, "", targetHash);
     }
 
@@ -210,13 +212,12 @@
     const isOthers = ui.route === "others";
 
     document.body.classList.toggle("mode-oop", isOop);
-    document.body.classList.toggle("in-subview", isSoon || isOthers);
-    $("#portal-topbar").hidden = isOop;
-    $("#subject-topbar").hidden = !isOop;
+    document.body.classList.toggle("in-subview", isSoon || isOthers || isOop);
+    $("#portal-topbar").hidden = false;
     $("#portal-footer").hidden = isOop;
 
     const mainSegNav = $("#portal-topbar .seg-nav");
-    if (mainSegNav) mainSegNav.hidden = isSoon || isOthers;
+    if (mainSegNav) mainSegNav.hidden = isSoon || isOthers || isOop;
 
     $("#view-portal").hidden = isOop || isSoon || isOthers;
     $("#view-coming-soon").hidden = !isSoon;
@@ -232,13 +233,14 @@
       else btn.removeAttribute("aria-current");
     });
 
-    // Highlight active OOP breadcrumb tab
-    $$("#subject-topbar .seg-btn").forEach((btn) => {
+    // Highlight active OOP section tab (Theory | Practical only)
+    $$("#oop-seg-nav .seg-btn").forEach((btn) => {
       const match = btn.dataset.oopSection === ui.oopSection;
       btn.classList.toggle("active", match);
       if (match) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
     });
+    $("#oop-units-btn")?.classList.toggle("is-theory", ui.oopSection === "theory");
 
     let othersTitle = null;
     if (isSoon) {
@@ -262,7 +264,7 @@
 
     // Update page title cleanly
     if (isOop) {
-      const label = ui.oopSection === "theory" ? "Theory" : ui.oopSection === "practicals" ? "Practicals" : "Overview";
+      const label = ui.oopSection === "practicals" ? "Practicals" : "Theory";
       document.title = `CEUC104 · OOP (${label}) — CharuStack`;
     } else if (isOthers && othersTitle) {
       document.title = othersTitle;
@@ -282,9 +284,7 @@
 
   /* -------------------- OOP Iframe Mount & Bidirectional Sync -------------------- */
   function sectionToOopHash(section) {
-    if (section === "theory") return "#theory";
-    if (section === "practicals") return "#practicals";
-    return "#home";
+    return section === "practicals" ? "#practicals" : "#theory";
   }
 
   function mountOrNavigateOop(section) {
@@ -314,20 +314,21 @@
     if (!data || data.source !== "charustack-oop") return;
 
     if (data.type === "route") {
-      const nextSec = data.route === "theory" ? "theory" : data.route === "practicals" ? "practicals" : "home";
+      const nextSec = data.route === "practicals" ? "practicals" : "theory";
       if (ui.route === "oop" && ui.oopSection !== nextSec) {
         ui.oopSection = nextSec;
-        const targetHash = nextSec === "home" ? "#oop" : `#oop/${nextSec}`;
+        const targetHash = `#oop/${nextSec}`;
         if (window.location.hash !== targetHash) {
           history.replaceState(null, "", targetHash);
         }
-        $$("#subject-topbar .seg-btn").forEach((btn) => {
+        $$("#oop-seg-nav .seg-btn").forEach((btn) => {
           const match = btn.dataset.oopSection === ui.oopSection;
           btn.classList.toggle("active", match);
           if (match) btn.setAttribute("aria-current", "page");
           else btn.removeAttribute("aria-current");
         });
-        const label = nextSec === "theory" ? "Theory" : nextSec === "practicals" ? "Practicals" : "Overview";
+        $("#oop-units-btn")?.classList.toggle("is-theory", ui.oopSection === "theory");
+        const label = nextSec === "practicals" ? "Practicals" : "Theory";
         document.title = `CEUC104 · OOP (${label}) — CharuStack`;
         syncAllIndicators();
       }
@@ -338,6 +339,11 @@
         donePracs: Number(data.donePracs) || 0,
         totalPracs: Number(data.totalPracs) || 14
       };
+      const tPct = ui.oopProgress.totalTopics ? Math.round((ui.oopProgress.studiedTopics / ui.oopProgress.totalTopics) * 100) : 0;
+      const pPct = ui.oopProgress.totalPracs ? Math.round((ui.oopProgress.donePracs / ui.oopProgress.totalPracs) * 100) : 0;
+      const overall = Math.round((tPct + pPct) / 2);
+      const pctEl = $("#oop-progress-pct");
+      if (pctEl) pctEl.textContent = `${overall}%`;
     } else if (data.type === "theme") {
       applyTheme(data.theme === "light" ? "light" : "dark", false);
     } else if (data.type === "portal-home") {
@@ -386,7 +392,7 @@
                 <button type="button" class="launch-btn" data-launch="#oop/practicals">Practical <span aria-hidden="true">→</span></button>
               </div>`;
 
-      const defaultOpen = mode === "theory" ? "#oop/theory" : mode === "practicals" ? "#oop/practicals" : "#oop";
+      const defaultOpen = mode === "practicals" ? "#oop/practicals" : "#oop/theory";
 
       return `
         <article
@@ -604,14 +610,13 @@
 
     $("#soon-crumb-back")?.addEventListener("click", () => navigate(`#${backRoute}`));
     $("#soon-home-btn")?.addEventListener("click", () => navigate("#home"));
-    $("#soon-oop-btn")?.addEventListener("click", () => navigate("#oop"));
+    $("#soon-oop-btn")?.addEventListener("click", () => navigate("#oop/theory"));
   }
 
   /* -------------------- Quick Switcher Modal (Ctrl + K) -------------------- */
   function buildSwitcherItems(query) {
     const q = String(query || "").trim().toLowerCase();
     const all = [
-      { group: "Active Hub — Quick Launch", label: "OOP Overview Dashboard", code: "CEUC104", tag: "Active", isLive: true, accent: OOP_SUBJECT.accent, hash: "#oop", keywords: "oop java overview ceuc104 home object oriented" },
       { group: "Active Hub — Quick Launch", label: "OOP Theory (49 Topics · 98 Quizzes)", code: "CEUC104", tag: "Theory →", isLive: true, accent: OOP_SUBJECT.accent, hash: "#oop/theory", keywords: "oop java theory units topics quizzes ceuc104" },
       { group: "Active Hub — Quick Launch", label: "OOP Practicals (14 MiniBank Labs)", code: "CEUC104", tag: "Labs →", isLive: true, accent: OOP_SUBJECT.accent, hash: "#oop/practicals", keywords: "oop java practical labs minibank ceuc104" },
       { group: "Portal Views", label: "Home — All 6 Subjects", code: "VIEW", tag: "6 Courses", isLive: false, accent: "#F4F4F6", hash: "#home", keywords: "home all subjects overview charustack" },
@@ -713,14 +718,20 @@
       btn.addEventListener("click", () => navigate(`#${btn.dataset.route}`));
     });
 
-    // OOP breadcrumb bar
+    // OOP breadcrumb bar & integrated action buttons (routed via postMessage to embedded OOP frame)
     $("#oop-back-home")?.addEventListener("click", () => navigate("#home"));
-    $$("#subject-topbar .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const sec = btn.dataset.oopSection;
-        navigate(sec === "home" ? "#oop" : `#oop/${sec}`);
-      });
+    $$("#oop-seg-nav .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => navigate(`#oop/${btn.dataset.oopSection}`));
     });
+    const sendOopCmd = (type) => {
+      try {
+        $("#oop-frame")?.contentWindow?.postMessage({ source: "charustack-portal", type }, "*");
+      } catch (_) {}
+    };
+    $("#oop-cheatsheet-btn")?.addEventListener("click", () => sendOopCmd("open-cheatsheet"));
+    $("#oop-search-btn")?.addEventListener("click", () => sendOopCmd("open-search"));
+    $("#oop-progress-btn")?.addEventListener("click", () => sendOopCmd("toggle-progress"));
+    $("#oop-units-btn")?.addEventListener("click", () => sendOopCmd("toggle-sidebar"));
 
     // Theme toggle (syncs portal + embedded OOP module)
     const initialTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -730,7 +741,6 @@
       applyTheme(next, true);
     };
     $("#portal-theme-toggle")?.addEventListener("click", toggleTheme);
-    $("#oop-theme-toggle")?.addEventListener("click", toggleTheme);
 
     $("#oop-frame")?.addEventListener("load", () => {
       const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -744,7 +754,6 @@
 
     // Quick switcher triggers
     $("#open-switcher-btn")?.addEventListener("click", openSwitcher);
-    $("#oop-open-switcher-btn")?.addEventListener("click", openSwitcher);
     $("#switcher-close-btn")?.addEventListener("click", closeSwitcher);
     $("#switcher-modal")?.addEventListener("click", (e) => {
       if (e.target.id === "switcher-modal") closeSwitcher();
@@ -789,16 +798,16 @@
       document.fonts.ready.then(syncAllIndicators);
     }
 
-    // Keep OOP iframe height synced dynamically with actual breadcrumb bar height (phone/tablet wrap-safe)
-    const subjectBar = $("#subject-topbar");
+    // Keep OOP shell height synced dynamically with actual #portal-topbar height
+    const portalBar = $("#portal-topbar");
     const syncOopBarHeight = () => {
-      if (subjectBar && !subjectBar.hidden) {
-        const h = Math.round(subjectBar.getBoundingClientRect().height);
-        if (h > 0) document.documentElement.style.setProperty("--oop-bar-h", `${h}px`);
+      if (portalBar && !portalBar.hidden) {
+        const h = Math.round(portalBar.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty("--oop-top-h", `${h}px`);
       }
     };
-    if (subjectBar && window.ResizeObserver) {
-      new ResizeObserver(syncOopBarHeight).observe(subjectBar);
+    if (portalBar && window.ResizeObserver) {
+      new ResizeObserver(syncOopBarHeight).observe(portalBar);
     }
     window.addEventListener("resize", syncOopBarHeight, { passive: true });
 

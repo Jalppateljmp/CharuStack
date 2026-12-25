@@ -38,7 +38,7 @@
 
   // App UI State (ephemeral)
   const ui = {
-    route: "home",               // home | theory | practicals
+    route: "theory",             // theory | practicals (Overview removed)
     activeTopicId: ALL_TOPICS[0]?.id || null,
     activePracId: null,          // null = dashboard, "p1".."p14" = workspace
     activeWsTab: "partB",        // partB | partA | details
@@ -155,7 +155,6 @@
     Store.setTheme(mode);
     const btn = $("#theme-toggle");
     if (btn) btn.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
-    applyScrollEffects();
   }
 
   /* -------------------- Routing -------------------- */
@@ -169,9 +168,9 @@
   }
 
   function navigate(hash, push = true) {
-    const clean = (hash || "#home").replace(/^#/, "");
+    const clean = (hash || "#theory").replace(/^#/, "");
     const parts = clean.split("/");
-    let main = (parts[0] || "home").toLowerCase();
+    let main = (parts[0] || "theory").toLowerCase();
     const sub = parts[1] || null;
     let normalizedHash = clean;
 
@@ -186,21 +185,17 @@
       push = false;
     }
 
-    if (main === "theory") {
-      ui.route = "theory";
-      if (sub && TOPIC_MAP[sub]) {
-        ui.activeTopicId = sub;
-      } else {
-        if (sub) toast(`Topic "${sub}" not found — showing latest topic`);
-        if (Store.get().lastTopicId && TOPIC_MAP[Store.get().lastTopicId]) {
-          ui.activeTopicId = Store.get().lastTopicId;
-        }
+    // Overview / Home route removed — redirect cleanly to Theory
+    if (main === "overview" || main === "home" || (main !== "theory" && main !== "practicals")) {
+      main = "theory";
+      normalizedHash = "theory";
+      if (window.location.hash !== "#theory") {
+        history.replaceState(null, "", "#theory");
       }
-      if (ui.activeTopicId) {
-        ui.openUnits.add(TOPIC_MAP[ui.activeTopicId].unit.id);
-        Store.setLastTopic(ui.activeTopicId);
-      }
-    } else if (main === "practicals") {
+      push = false;
+    }
+
+    if (main === "practicals") {
       ui.route = "practicals";
       const matched = resolvePracSub(sub);
       if (matched) {
@@ -215,7 +210,19 @@
         ui.activePracId = null;
       }
     } else {
-      ui.route = "home";
+      ui.route = "theory";
+      if (sub && TOPIC_MAP[sub]) {
+        ui.activeTopicId = sub;
+      } else {
+        if (sub) toast(`Topic "${sub}" not found — showing latest topic`);
+        if (Store.get().lastTopicId && TOPIC_MAP[Store.get().lastTopicId]) {
+          ui.activeTopicId = Store.get().lastTopicId;
+        }
+      }
+      if (ui.activeTopicId) {
+        ui.openUnits.add(TOPIC_MAP[ui.activeTopicId].unit.id);
+        Store.setLastTopic(ui.activeTopicId);
+      }
     }
 
     if (push && window.location.hash !== `#${normalizedHash}`) {
@@ -230,7 +237,7 @@
   }
 
   function syncNavChrome() {
-    document.body.classList.toggle("is-home", ui.route === "home");
+    document.body.classList.remove("is-home");
     $$(".nav-tab").forEach((btn) => {
       if (btn.dataset.route) {
         const active = btn.dataset.route === ui.route;
@@ -239,7 +246,6 @@
         else btn.removeAttribute("aria-current");
       }
     });
-    $("#view-home").hidden = ui.route !== "home";
     $("#view-theory").hidden = ui.route !== "theory";
     $("#view-practicals").hidden = ui.route !== "practicals";
     $("#sidebar-mobile-btn").hidden = ui.route !== "theory";
@@ -247,9 +253,8 @@
 
   function renderActiveView() {
     updateGlobalProgressUI();
-    if (ui.route === "home") renderHome();
-    else if (ui.route === "theory") renderTheory();
-    else if (ui.route === "practicals") renderPracticals();
+    if (ui.route === "practicals") renderPracticals();
+    else renderTheory();
   }
 
   /* -------------------- Reusable Renderers -------------------- */
@@ -301,12 +306,7 @@
       </div>`;
   }
 
-  /* -------------------- HOME VIEW (Clean Focused Hero + Memory Color Guide) -------------------- */
-  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
-  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const UNIT_COLORS = ["cyan", "violet", "amber", "green", "pink"];
-  let quoteWords = [];
-
+  /* -------------------- Shared Memory Color Legend -------------------- */
   const MEMORY_KEY_INLINE = `
     <div class="study-color-key" aria-label="Color memory legend">
       <span class="sck-lbl">Color Guide:</span>
@@ -317,222 +317,6 @@
       <span class="mk-pill pink"><i></i>Steps / Viva</span>
     </div>`;
 
-  function renderHome() {
-    const m = getMetrics();
-
-    const unitCards = UNITS.map((u, idx) => {
-      const done = u.topics.filter((t) => Store.isStudied(t.id)).length;
-      const c = UNIT_COLORS[idx % UNIT_COLORS.length];
-      return `
-        <button type="button" class="hi-unit-card" data-c="${c}" data-open-topic="${u.topics[0].id}">
-          <div class="hi-unit-top"><span>UNIT ${u.number}</span><span>${done}/${u.topics.length}</span></div>
-          <h3>${escHtml(u.title)}</h3>
-          <p>${escHtml(u.summary)}</p>
-        </button>`;
-    }).join("");
-
-    const labNodes = PRACTICALS.map((p) => {
-      const done = Store.isPracDone(p.id);
-      const isMs = Boolean(p.milestone);
-      return `
-        <button type="button" class="hi-lab-node ${done ? "done" : ""} ${isMs ? "milestone" : ""}" data-open-prac="${p.id}" title="P${p.number}: ${escHtml(p.title)}">
-          P${String(p.number).padStart(2, "0")}
-          <small>${isMs ? p.milestone.replace("Milestone ", "M") : escHtml(p.shortLabel)}</small>
-        </button>`;
-    }).join("");
-
-    $("#view-home").innerHTML = `
-      <!-- SECTION 1: HERO -->
-      <section id="hero" aria-label="OOPs With JAVA Overview">
-        <div class="bg" aria-hidden="true">
-          <div class="pin">
-            <div class="vframe">
-              <div class="fallback"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="copy">
-          <a href="#practicals" class="tag liquid-glass in" style="--y:10px;--d:.5s;--t:0s" data-goto-route="practicals">
-            <span class="tag-badge">New</span>
-            <span>CEUC104 &middot; 14 MiniBank Labs &middot; Interactive</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
-
-          <h1 class="in" style="--t:.1s">Every concept.<br>One clear <span class="serif">overview.</span></h1>
-
-          <p class="hero-sub in" style="--t:.2s">OOPs With JAVA gives you one live view of theory units, MiniBank labs,<br> and viva prep, so you spend less time hunting through PDFs.</p>
-
-          <div class="cta-row in" style="--t:.3s">
-            <button type="button" class="cta-primary" data-goto-route="theory">
-              <span>Start Theory</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
-            <button type="button" class="cta-secondary" data-goto-route="practicals">
-              <span class="cta-circle" aria-hidden="true">
-                <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="2.5,1 10.5,6 2.5,11"/></svg>
-              </span>
-              <span>Open 14 MiniBank labs</span>
-            </button>
-          </div>
-
-          <div class="meta-line in" style="--t:.36s">
-            <span><span class="tick">&#10003;</span>7 units &middot; 49 topics &middot; 98 quizzes</span>
-            <span><span class="tick">&#10003;</span>100% offline &middot; localStorage</span>
-          </div>
-
-          <div class="memory-key in" style="--y:18px;--d:.65s;--t:.42s" aria-label="Color-coded study system">
-            <span class="memory-key-lbl">Memory Color System &mdash; same color, same meaning everywhere</span>
-            <div class="memory-key-pills">
-              <span class="mk-pill cyan"><i></i>Key Concept / TL;DR</span>
-              <span class="mk-pill violet"><i></i>Analogy &amp; Visuals</span>
-              <span class="mk-pill amber"><i></i>Exam Trap / Must Know</span>
-              <span class="mk-pill green"><i></i>Correct &amp; Allowed</span>
-              <span class="mk-pill pink"><i></i>Steps, Milestones &amp; Viva</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="fade" aria-hidden="true"></div>
-      </section>
-
-      <!-- SECTION 2: WORD-BY-WORD SCROLL REVEAL -->
-      <section id="reviews" class="quote" aria-label="Course overview statement">
-        <div class="quote-inner">
-          <div class="open-q" aria-hidden="true">&ldquo;</div>
-          <p id="words" aria-label="OOPs With JAVA turns seven dense lecture units and fourteen lab practicals into one clear view, so semester exams and MiniBank vivas feel effortless."></p>
-          <div class="author-row">
-            <div class="avatar-ring" aria-hidden="true">
-              <svg width="50" height="50" viewBox="0 0 56 56" fill="none">
-                <circle cx="28" cy="21" r="9.5" fill="#737373"/>
-                <path d="M10 50c2-11 9.5-17 18-17s16 6 18 17" fill="#737373"/>
-              </svg>
-            </div>
-            <div class="author-info">
-              <strong>26CE064</strong>
-              <span>B.Tech Computer Engineering &middot; CSPIT, CHARUSAT</span>
-            </div>
-          </div>
-
-          <div class="stats-row">
-            <div>
-              <div class="stat-num">7 &rarr; 1</div>
-              <div class="stat-lbl">Lecture PDFs unified into one hub</div>
-            </div>
-            <div>
-              <div class="stat-num">14</div>
-              <div class="stat-lbl">MiniBank labs with viva answers</div>
-            </div>
-            <div>
-              <div class="stat-num">49</div>
-              <div class="stat-lbl">Topics with quizzes &amp; diagrams</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- COMPACT COLOR-CODED SYLLABUS & LAB DIRECTORY -->
-      <section class="home-index" aria-label="Quick index to units and practicals">
-        <div class="hi-head">
-          <h2>Theory <span class="serif c-violet" style="font-size:1.12em;">units</span></h2>
-          <p>${UNITS.length} units &middot; ${m.totalTopics} topics &middot; populated from attached CE Dept notes</p>
-        </div>
-        <div class="hi-units">${unitCards}</div>
-
-        <div class="hi-head" style="margin-top:40px;">
-          <h2>MiniBank <span class="serif c-pink" style="font-size:1.12em;">practical rail</span></h2>
-          <p>Checkpoints: M1 (P08) &middot; M2 (P12) &middot; M3 Final (P14)</p>
-        </div>
-        <div class="hi-labs-grid">${labNodes}</div>
-      </section>
-    `;
-
-    // Build word-by-word reveal spans
-    const wordsEl = $("#words");
-    const sentence = "OOPs With JAVA turns seven dense lecture units and fourteen lab practicals into *one clear view,* so semester exams and MiniBank vivas feel effortless.";
-    quoteWords = [];
-    let inSerif = false;
-    sentence.split(" ").forEach((raw, idx) => {
-      if (idx > 0) wordsEl.appendChild(document.createTextNode(" "));
-      let cls = "w";
-      let clean = raw;
-      if (raw.startsWith("*")) { inSerif = true; clean = clean.slice(1); }
-      if (inSerif) cls += " serif";
-      if (raw.endsWith("*")) { inSerif = false; clean = clean.slice(0, -1); }
-      if (clean.endsWith(",*")) { inSerif = false; clean = clean.replace(",*", ","); }
-      const sp = document.createElement("span");
-      sp.className = cls;
-      sp.setAttribute("aria-hidden", "true");
-      sp.textContent = clean;
-      if (REDUCED_MOTION) { sp.style.opacity = "1"; }
-      wordsEl.appendChild(sp);
-      quoteWords.push(sp);
-    });
-    const closeQ = document.createElement("span");
-    closeQ.className = "close-q";
-    closeQ.setAttribute("aria-hidden", "true");
-    closeQ.textContent = "\u201D";
-    wordsEl.appendChild(closeQ);
-
-    // Events
-    $$("[data-goto-route]", $("#view-home")).forEach((b) =>
-      b.addEventListener("click", (e) => { e.preventDefault(); navigate(`#${b.dataset.gotoRoute}`); })
-    );
-    $$("[data-open-topic]", $("#view-home")).forEach((b) =>
-      b.addEventListener("click", () => navigate(`#theory/${b.dataset.openTopic}`))
-    );
-    $$("[data-open-prac]", $("#view-home")).forEach((b) =>
-      b.addEventListener("click", () => navigate(`#practicals/${b.dataset.openPrac}`))
-    );
-
-    applyScrollEffects();
-  }
-
-  function applyScrollEffects() {
-    document.body.classList.toggle("scrolled", window.scrollY > 36);
-    if (ui.route !== "home" || REDUCED_MOTION) return;
-
-    const hero = $("#hero");
-    const copy = $("#copy");
-    if (hero && copy) {
-      const r = hero.getBoundingClientRect();
-      const t = clamp(-r.top / Math.max(1, r.height), 0, 1);
-      copy.style.transform = `translateY(${(-140 * t).toFixed(2)}px)`;
-      copy.style.opacity = (1 - clamp(t / 0.65, 0, 1)).toFixed(3);
-    }
-
-    const wordsEl = $("#words");
-    if (wordsEl && quoteWords.length) {
-      const rect = wordsEl.getBoundingClientRect();
-      const ih = window.innerHeight;
-      let pr = clamp((ih - rect.top) / (ih * 0.3 + rect.height), 0, 1);
-      if (window.scrollY + ih >= document.documentElement.scrollHeight - 4) pr = 1;
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      const n = quoteWords.length;
-      for (let i = 0; i < n; i++) {
-        const local = clamp((pr - i / n) * n, 0, 1);
-        const sp = quoteWords[i];
-        sp.style.opacity = (0.22 + 0.78 * local).toFixed(3);
-        if (sp.classList.contains("serif")) {
-          sp.style.color = "var(--neon-violet)";
-        } else if (isLight) {
-          sp.style.color = `hsl(0 0% ${Math.round(58 - 54 * local)}%)`;
-        } else {
-          sp.style.color = `hsl(0 0% ${Math.round(35 + 65 * local)}%)`;
-        }
-      }
-    }
-  }
-
-  let rafPending = false;
-  function onScrollRaf() {
-    if (rafPending) return;
-    rafPending = true;
-    requestAnimationFrame(() => {
-      rafPending = false;
-      applyScrollEffects();
-    });
-  }
 
   /* -------------------- THEORY MODE -------------------- */
   function renderTheory() {
@@ -699,7 +483,7 @@
         <article class="topic-article">
           <div class="topic-head">
             <div class="topic-breadcrumb">
-              <button type="button" class="btn-inline" id="back-home-from-theory">Home</button>
+              <button type="button" class="btn-inline" id="back-home-from-theory">Theory</button>
               <span>/</span>
               <span>Unit ${topic.unit.number}: ${escHtml(topic.unit.shortTitle)}</span>
               <span>/</span>
@@ -796,7 +580,7 @@
     `;
 
     // Bind events
-    $("#back-home-from-theory")?.addEventListener("click", () => navigate("#home"));
+    $("#back-home-from-theory")?.addEventListener("click", () => navigate("#theory"));
     $("#close-mobile-sidebar-btn")?.addEventListener("click", closeMobileSidebar);
     $("#collapse-sidebar-btn")?.addEventListener("click", () => {
       if (window.innerWidth <= 860) {
@@ -1616,16 +1400,12 @@
     // Brand & Nav
     $("#brand-link")?.addEventListener("click", (e) => {
       e.preventDefault();
-      navigate("#home");
+      navigate("#theory");
     });
     $$(".nav-tab").forEach((btn) => {
       if (btn.dataset.route) {
         btn.addEventListener("click", () => navigate(`#${btn.dataset.route}`));
       }
-    });
-    $("#nav-reviews-btn")?.addEventListener("click", () => {
-      if (ui.route !== "home") navigate("#home");
-      setTimeout(() => $("#reviews")?.scrollIntoView({ behavior: "smooth" }), 60);
     });
 
     // Cheatsheet modal
@@ -1696,11 +1476,6 @@
       else closeMobileNav();
     });
     $("#mobile-nav-backdrop")?.addEventListener("click", closeMobileNav);
-    $("#mob-reviews-btn")?.addEventListener("click", () => {
-      closeMobileNav();
-      if (ui.route !== "home") navigate("#home");
-      setTimeout(() => $("#reviews")?.scrollIntoView({ behavior: "smooth" }), 60);
-    });
     $("#mob-cheatsheet-btn")?.addEventListener("click", () => {
       closeMobileNav();
       openCheatsheet();
@@ -1733,18 +1508,15 @@
       $("#site-footer")?.scrollIntoView({ behavior: "smooth" });
     });
 
-    // Passive rAF-throttled scroll parallax + word reveal
-    window.addEventListener("scroll", onScrollRaf, { passive: true });
     window.addEventListener("resize", () => {
       if (window.innerWidth > 900) closeMobileNav();
-      onScrollRaf();
     }, { passive: true });
 
     // Browser back/forward
-    window.addEventListener("popstate", () => navigate(window.location.hash || "#home", false));
+    window.addEventListener("popstate", () => navigate(window.location.hash || "#theory", false));
 
-    // Initial route
-    navigate(window.location.hash || "#home", false);
+    // Initial route (Theory is default; Overview removed)
+    navigate(window.location.hash || "#theory", false);
   }
 
   document.addEventListener("DOMContentLoaded", init);

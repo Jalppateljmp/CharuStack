@@ -18,11 +18,10 @@
   document.documentElement.classList.add("cs-embedded");
 
   function getRouteFromHash(rawHash) {
-    var clean = String(rawHash || window.location.hash || "#home").replace(/^#/, "");
-    var head = (clean.split("/")[0] || "home").toLowerCase();
-    if (head === "theory") return "theory";
+    var clean = String(rawHash || window.location.hash || "#theory").replace(/^#/, "");
+    var head = (clean.split("/")[0] || "theory").toLowerCase();
     if (head === "practicals" || head === "practical") return "practicals";
-    return "home";
+    return "theory";
   }
 
   function postToPortal(payload) {
@@ -104,7 +103,7 @@
     var data = event && event.data;
     if (!data || data.source !== "charustack-portal") return;
     if (data.type === "navigate") {
-      navigateToHash(data.hash || "#home");
+      navigateToHash(data.hash || "#theory");
     } else if (data.type === "theme") {
       applyPortalTheme(data.theme);
     } else if (data.type === "ping") {
@@ -112,8 +111,17 @@
       reportProgress();
       reportTheme();
     } else if (data.type === "open-search") {
-      var btn = document.getElementById("open-search-btn");
-      if (btn) btn.click();
+      var sBtn = document.getElementById("open-search-btn");
+      if (sBtn) sBtn.click();
+    } else if (data.type === "open-cheatsheet") {
+      var cBtn = document.getElementById("nav-cheatsheet-btn");
+      if (cBtn) cBtn.click();
+    } else if (data.type === "toggle-progress") {
+      var pBtn = document.getElementById("progress-btn");
+      if (pBtn) pBtn.click();
+    } else if (data.type === "toggle-sidebar") {
+      var mBtn = document.getElementById("sidebar-mobile-btn");
+      if (mBtn) mBtn.click();
     }
   });
 

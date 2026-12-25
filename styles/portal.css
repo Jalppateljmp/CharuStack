@@ -1226,24 +1226,142 @@ html[data-theme="light"] .theme-toggle-btn .ic-sun { display: none; }
   border-color: #D6FF33;
 }
 
-/* =====================================================================
-   Integrated OOP Full-Height Shell
-   ===================================================================== */
+/* Integrated OOP In-Page Breadcrumb & Action Bar (matches WTF layout; sits below #portal-topbar) */
+.oop-crumb-bar {
+  width: 100%;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.oop-crumb-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 9px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.oop-crumb-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oop-crumb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oop-tool-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.oop-tool-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+}
+
+.oop-progress-btn {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.oop-pct-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--lime-soft);
+  border: 1px solid var(--lime-border);
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.oop-units-btn {
+  display: none;
+}
+
+/* Integrated OOP Full-Height Shell */
 .oop-shell {
   flex: 1;
   width: 100%;
-  height: calc(100vh - var(--oop-bar-h, var(--subject-bar-h)));
-  height: calc(100dvh - var(--oop-bar-h, var(--subject-bar-h)));
+  height: calc(100vh - var(--oop-top-h, var(--topbar-h)));
+  height: calc(100dvh - var(--oop-top-h, var(--topbar-h)));
+  display: flex;
+  flex-direction: column;
   position: relative;
   background: #000000;
 }
 
 .oop-shell iframe {
   display: block;
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
   border: 0;
   background: #000000;
+}
+
+@media (max-width: 960px) {
+  .oop-units-btn.is-theory {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .oop-crumb-inner {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .oop-crumb-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+html[data-theme="light"] .oop-crumb-bar {
+  background: #FAFAFA;
+  border-bottom-color: rgba(11, 11, 16, 0.09);
+}
+
+html[data-theme="light"] .oop-tool-btn {
+  background: #FFFFFF;
+  color: #27272A;
+  border-color: #D4D4D8;
+}
+
+html[data-theme="light"] .oop-tool-btn:hover {
+  background: #F4F4F6;
+  color: #0A0A0A;
+  border-color: #A1A1AA;
+}
+
+html[data-theme="light"] .oop-pct-pill {
+  background: rgba(0, 112, 168, 0.10);
+  border-color: rgba(0, 112, 168, 0.28);
+  color: #005885;
 }
 
 /* =====================================================================

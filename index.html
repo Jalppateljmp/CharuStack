@@ -67,56 +67,48 @@
     </div>
   </header>
 
-  <!-- Unified Slim Breadcrumb Bar (Shown only when inside Active Subject Hub) -->
-  <header id="subject-topbar" class="topbar subject-topbar" role="banner" hidden>
-    <div class="topbar-inner subject-topbar-inner">
-      <div class="breadcrumb-group">
-        <button type="button" class="crumb-back" id="oop-back-home" aria-label="Back to CharuStack Home">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
-          <span class="crumb-back-label">2nd Sem Home</span>
-        </button>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-subject">
-          <span class="crumb-code">CEUC104</span>
-          <span class="crumb-short">OOP</span>
-        </span>
-      </div>
-
-      <nav class="seg-nav seg-nav-compact" aria-label="OOP sections">
-        <span class="seg-indicator" id="oop-seg-indicator" aria-hidden="true"></span>
-        <button type="button" class="seg-btn" data-oop-section="home">Overview</button>
-        <button type="button" class="seg-btn" data-oop-section="theory">Theory</button>
-        <button type="button" class="seg-btn" data-oop-section="practicals">Practical</button>
-      </nav>
-
-      <div class="topbar-right">
-        <span class="roll-pill roll-pill-compact">26CE064</span>
-        <button type="button" class="theme-toggle-btn theme-toggle-compact" id="oop-theme-toggle" aria-label="Switch to light theme" title="Toggle Dark / Light theme">
-          <svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <button type="button" class="switcher-btn switcher-btn-compact" id="oop-open-switcher-btn" aria-label="Switch subject">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
-          <span class="switcher-label">Subjects</span>
-          <kbd class="switcher-kbd">Ctrl K</kbd>
-        </button>
-      </div>
-    </div>
-  </header>
-
   <!-- Main Content -->
   <main id="main-content" class="main-shell" tabindex="-1">
     <section id="view-portal" class="view-section" aria-live="polite"></section>
     <section id="view-coming-soon" class="view-section" hidden></section>
     <section id="view-others" class="view-section" hidden></section>
     <section id="view-oop" class="oop-shell" aria-label="Object Oriented Programming Study Hub" hidden>
+      <!-- Single Unified In-Page Breadcrumb & Action Bar (matches WTF layout; zero stacked double topbar) -->
+      <div id="oop-crumb-bar" class="oop-crumb-bar">
+        <div class="oop-crumb-inner">
+          <div class="oop-crumb-left">
+            <button type="button" class="cs-crumb-btn" id="oop-back-home" aria-label="Back to Home">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              <span class="crumb-back-label">Back to Home</span>
+            </button>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span class="crumb-subject">
+              <span class="crumb-code">CEUC104</span>
+              <span class="crumb-short">OOP</span>
+            </span>
+          </div>
+
+          <nav class="seg-nav seg-nav-compact" id="oop-seg-nav" aria-label="OOP sections">
+            <span class="seg-indicator" id="oop-seg-indicator" aria-hidden="true"></span>
+            <button type="button" class="seg-btn" data-oop-section="theory">Theory</button>
+            <button type="button" class="seg-btn" data-oop-section="practicals">Practical</button>
+          </nav>
+
+          <div class="oop-crumb-actions">
+            <button type="button" class="oop-tool-btn oop-units-btn" id="oop-units-btn" aria-label="Open theory units sidebar">Units</button>
+            <button type="button" class="oop-tool-btn" id="oop-cheatsheet-btn">Cheatsheet</button>
+            <button type="button" class="oop-tool-btn" id="oop-search-btn" aria-label="Search OOP topics and practicals">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.2 16.2"/></svg>
+              <span>Search</span>
+            </button>
+            <button type="button" class="oop-tool-btn oop-progress-btn" id="oop-progress-btn" aria-label="Open OOP progress overview">
+              <span>Progress</span>
+              <span class="oop-pct-pill" id="oop-progress-pct">0%</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <iframe
         id="oop-frame"
         title="CEUC104 Object Oriented Programming — OOPs With JAVA"
