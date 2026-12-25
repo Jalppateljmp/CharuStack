@@ -976,15 +976,22 @@ details.js-module-card[open] .js-chev {
   font-family: inherit;
 }
 
-/* Syntax Highlighting Token Palette (Crisp Editorial Dark) */
-.hl-kw   { color: #FF7B93; font-weight: 500; }
-.hl-type { color: #38BDF8; }
-.hl-str  { color: #86EFAC; }
-.hl-num  { color: #FBBF24; }
-.hl-cmt  { color: #6B7280; font-style: italic; }
-.hl-prep { color: #C084FC; }
-.hl-tag  { color: #FF7A45; }
-.hl-attr { color: #2DD4BF; }
+/* Syntax Highlighting Token Palette (Vibrant Editorial Dark IDE) */
+.hl-kw   { color: #FF6B9D; font-weight: 500; }  /* Keywords (if, int, const, return) */
+.hl-type { color: #00E5FF; }                    /* Types, classes, built-ins, cout/cin */
+.hl-fn   { color: #60A5FA; }                    /* Function names & calls, pseudo-classes */
+.hl-str  { color: #6EE7B7; }                    /* Strings & attribute values */
+.hl-hdr  { color: #39FFB6; }                    /* #include <stdio.h> / <iostream> */
+.hl-esc  { color: #FCD34D; font-weight: 500; }  /* \n, %d, %.2f, ${expr}, &nbsp; */
+.hl-num  { color: #FBBF24; }                    /* Numbers, hex colors, CSS units */
+.hl-bool { color: #F59E0B; font-weight: 600; }  /* true, false, NULL, nullptr */
+.hl-cmt  { color: #6E7687; font-style: italic; }/* Comments */
+.hl-prep { color: #C084FC; font-weight: 500; }  /* #include, <!DOCTYPE>, @media */
+.hl-tag  { color: #FF7A45; }                    /* HTML tags & CSS element selectors */
+.hl-attr { color: #2DD4BF; }                    /* HTML attributes & CSS properties */
+.hl-val  { color: #A5B4FC; }                    /* CSS keyword values (center, flex) */
+.hl-op   { color: #F472B6; }                    /* Operators (<<, >>, =>, ->, ===) */
+.hl-punc { color: #8B92A5; }                    /* Braces, brackets, semicolons, < > */
 
 /* Enhanced Interactive HTML/CSS Live Preview Playground */
 .cs-preview-box {

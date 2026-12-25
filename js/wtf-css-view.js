@@ -214,7 +214,7 @@
             <div class="css-note-strip">${inlineMd(explain[st.dispMode])}</div>
             <div class="cs-code-box" style="margin-top:12px;">
               <div class="cs-code-head"><span class="cs-code-filename">live-display.css</span><button type="button" class="cs-mini-btn" id="copy-disp-css">Copy CSS</button></div>
-              <pre class="cs-pre"><code>${esc(getCode())}</code></pre>
+              <pre class="cs-pre"><code>${h.highlight(getCode(), "css")}</code></pre>
             </div>
           </div>
         </article>
@@ -266,7 +266,7 @@
   }
 
   /* -------------------- 3. Interactive Box Sizing Calculator -------------------- */
-  function renderBoxSizing(body) {
+  function renderBoxSizing(body, h) {
     const contentTotal = st.bsW + (st.bsPad * 2) + (st.bsBorder * 2);
     const innerContent = Math.max(0, st.bsW - (st.bsPad * 2) - (st.bsBorder * 2));
 
@@ -308,15 +308,15 @@
             </div>
             <div class="cs-code-box" style="margin-top:14px;">
               <div class="cs-code-head"><span class="cs-code-filename">reset.css — Universal Best Practice</span></div>
-              <pre class="cs-pre"><code>*, *::before, *::after {\n  box-sizing: border-box;\n}</code></pre>
+              <pre class="cs-pre"><code>${h.highlight("*, *::before, *::after {\n  box-sizing: border-box;\n}", "css")}</code></pre>
             </div>
           </div>
         </article>
       </div>`;
 
-    $('[data-bs="w"]', body)?.addEventListener("input", (e) => { st.bsW = Number(e.target.value); renderBoxSizing(body); });
-    $('[data-bs="p"]', body)?.addEventListener("input", (e) => { st.bsPad = Number(e.target.value); renderBoxSizing(body); });
-    $('[data-bs="b"]', body)?.addEventListener("input", (e) => { st.bsBorder = Number(e.target.value); renderBoxSizing(body); });
+    $('[data-bs="w"]', body)?.addEventListener("input", (e) => { st.bsW = Number(e.target.value); renderBoxSizing(body, h); });
+    $('[data-bs="p"]', body)?.addEventListener("input", (e) => { st.bsPad = Number(e.target.value); renderBoxSizing(body, h); });
+    $('[data-bs="b"]', body)?.addEventListener("input", (e) => { st.bsBorder = Number(e.target.value); renderBoxSizing(body, h); });
   }
 
   /* -------------------- 4. Background Property Guide & Playground -------------------- */
@@ -548,7 +548,7 @@
 
       const body = $("#css-native-body", area);
       if (st.sub === "display") renderDisplayLab(body, data, helpers);
-      else if (st.sub === "box") renderBoxSizing(body);
+      else if (st.sub === "box") renderBoxSizing(body, helpers);
       else if (st.sub === "bg") renderBackgrounds(body, data, q, helpers);
       else if (st.sub === "combinators") renderCombinators(body, data, helpers);
       else if (st.sub === "practice") renderPractice(body, data, q);
